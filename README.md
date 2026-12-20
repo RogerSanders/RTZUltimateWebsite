@@ -88,6 +88,12 @@ rebuilding is optional maintenance; see [docs/RUNTIMES.md](docs/RUNTIMES.md).
 Normal Pages deployments use the checked-in emulator binaries and do not build
 C++/WebAssembly or install the emulator SDK.
 
+For DOS games, a short touch taps the left mouse button; holding still for
+half a second clicks the right button instead. Physical mouse input is
+unchanged. Moving away or using multiple fingers cancels the touch gesture.
+The optional input-logic check is `node tools/test-mouse-input.cjs` (Node.js is
+only needed for this check, not for building or running the website).
+
 ## Media and licences
 
 Only host game media/firmware you are authorised to distribute. This repository

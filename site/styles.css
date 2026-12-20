@@ -55,6 +55,8 @@ main{padding-top:42px;padding-bottom:48px}.page-heading h1{font-size:34px;line-h
 .diagnostic-results{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere;padding:16px;background:var(--diagnostic);border:1px solid var(--border);border-radius:5px}
 .diagnostic-player{width:100%;min-height:240px;aspect-ratio:4/3;background:#171717;max-width:740px;margin:20px auto 0}
 #mouse-release-hint{font-size:12px;color:var(--muted)}
+/* Reserve touch gestures for the game, not browser panning or long-press menus. */
+.dos-stage canvas.emulator-canvas,.dos-stage .emulator-mouse-overlay{touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
 #runtime-diagnostics{padding:8px 15px;font-size:12px;border-top:1px solid var(--border)}#runtime-log{white-space:pre-wrap;overflow-wrap:anywhere;max-height:240px;overflow:auto}
 .control-buttons{flex-wrap:wrap}
 .engine-control{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-top:24px;font-size:12px}.engine-control label{font-weight:600}.engine-control small{color:var(--muted);font-size:12px}
