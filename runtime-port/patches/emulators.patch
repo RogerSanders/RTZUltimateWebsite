@@ -1,0 +1,130 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index d5d208f..50953f7 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -24,7 +24,7 @@ endif()
+ 
+ if (GL4ES)
+ 	include(ExternalProject)
+-	add_compile_definitions(-DGL4ES=1)
++	add_compile_definitions(GL4ES=1)
+ 	set(GL4ES_PREFIX_DIR "${CMAKE_BINARY_DIR}/gl4es")
+ 	set(GL4ES_INSTALL_DIR "${GL4ES_PREFIX_DIR}/build")
+ 	set(GL4ES_LIBRARY "${GL4ES_INSTALL_DIR}/lib/libGL.a")
+diff --git a/native/jsdos/dosbox-x/jsdos-x-main.cpp b/native/jsdos/dosbox-x/jsdos-x-main.cpp
+index c2756cb..eebb469 100644
+--- a/native/jsdos/dosbox-x/jsdos-x-main.cpp
++++ b/native/jsdos/dosbox-x/jsdos-x-main.cpp
+@@ -35,6 +35,10 @@
+ #include <jsdos-timer.h>
+ #include <jsdos-events.h>
+ #include <protocol.h>
++#ifdef JSDOS_REELMAGIC
++#define RTZ_BROWSER_MOUSE 1
++#include "made-mouse.h"
++#endif
+ 
+ #ifndef EMSCRIPTEN
+ #include <mutex>
+@@ -3888,6 +3892,9 @@ static void GUI_StartUp() {
+ 		LOG_MSG("The default output for the video system: %s", output.c_str());
+ 	}
+ 
++#ifdef RTZ_BROWSER_MOUSE
++    RTZMouseConfigure(section->Get_string("rtz_mouse_profile"), section->Get_bool("rtz_mouse_trace"));
++#endif
+     const std::string emulation = section->Get_string("mouse_emulation");
+     if (emulation == "always")
+         sdl.mouse.emulation = MOUSE_EMULATION_ALWAYS;
+@@ -6648,6 +6655,10 @@ void SDL_SetupConfigSection() {
+     Pbool->Set_help("Use the mouse cursor of the host system instead of drawing a DOS mouse cursor. Activated when the mouse is not locked.");
+     Pbool->SetBasic(true);
+ 
++#ifdef RTZ_BROWSER_MOUSE
++    sdl_sec->Add_string("rtz_mouse_profile", Property::Changeable::OnlyAtStart, "");
++    sdl_sec->Add_bool("rtz_mouse_trace", Property::Changeable::OnlyAtStart, false);
++#endif
+     const char * emulation[] = {"integration", "locked", "always", "never", nullptr};
+     Pstring  = sdl_sec->Add_string("mouse_emulation", Property::Changeable::Always, emulation[1]);
+     Pstring->Set_help(
+@@ -9245,6 +9256,12 @@ int jsdos_main(Config *config) SDL_MAIN_NOEXCEPT {
+         FDC_Primary_Init();
+         KEYBOARD_Init();
+         SBLASTER_Init();
++#if defined(JSDOS_REELMAGIC)
++        // DOSBox-X initializes devices explicitly rather than executing the
++        // legacy per-section initializer. Register our post-DOS boot service.
++        extern void ReelMagic_Init(Section*);
++        ReelMagic_Init(control->GetSection("reelmagic"));
++#endif
+         JOYSTICK_Init();
+         PS1SOUND_Init();
+         DISNEY_Init();
+@@ -10224,6 +10241,9 @@ void POD_Load_Sdlmain( std::istream& stream )
+ // -- jsdos
+ 
+ void server_mouse_moved(float x, float y, bool relative, uint64_t movedMs) {
++#ifdef RTZ_BROWSER_MOUSE
++    RTZMouseMotion(x, y, relative);
++#endif
+     user_cursor_emulation = MOUSE_EMULATION_LOCKED;
+ 
+     if (sdl.mouse.emulation == MOUSE_EMULATION_INTEGRATION) {
+diff --git a/native/jsdos/include/jsdos-log.h b/native/jsdos/include/jsdos-log.h
+index ae916a4..1bcb75b 100644
+--- a/native/jsdos/include/jsdos-log.h
++++ b/native/jsdos/include/jsdos-log.h
+@@ -11,7 +11,7 @@ enum LOG_TYPES {
+   LOG_FCB,LOG_FILES,LOG_IOCTL,LOG_EXEC,LOG_DOSMISC,
+   LOG_PIT,LOG_KEYBOARD,LOG_PIC,LOG_MOUSE,LOG_BIOS,
+   LOG_GUI,LOG_MISC,LOG_IO,LOG_PCI,LOG_VOODOO,
+-  LOG_NET,LOG_MSG,LOG_MAX
++  LOG_NET,LOG_MSG,LOG_REELMAGIC,LOG_MAX
+ };
+ 
+ enum LOG_SEVERITIES {
+diff --git a/native/jsdos/jsdos-log.cpp b/native/jsdos/jsdos-log.cpp
+index 3f82e37..f08fe17 100644
+--- a/native/jsdos/jsdos-log.cpp
++++ b/native/jsdos/jsdos-log.cpp
+@@ -4,6 +4,7 @@
+ #include <protocol.h>
+ #include <stdarg.h>
+ #include <stdio.h>
++#include <string.h>
+ #include <jsdos-log.h>
+ 
+ bool log_int21 = false;
+@@ -29,11 +30,14 @@ const char* LOG_TYPE_NAMES[] = {
+     "LOG_FCB", "LOG_FILES",      "LOG_IOCTL",  "LOG_EXEC",    "LOG_DOSMISC",
+     "LOG_PIT", "LOG_KEYBOARD",   "LOG_PIC",    "LOG_MOUSE",   "LOG_BIOS",
+     "LOG_GUI", "LOG_MISC",       "LOG_IO",     "LOG_PCI",     "LOG_VOODOO",
+-    "LOG_NET", "LOG_MSG",        "LOG_MAX"};
++    "LOG_NET", "LOG_MSG",        "LOG_REELMAGIC", "LOG_MAX"};
+ constexpr int LOG_TYPE_NAMES_COUNT = sizeof(LOG_TYPE_NAMES) / sizeof(char*);
+ 
+ void Logger::operator()(char const* format, ...) {
+-  if (logSeverity != LOG_ERROR && !(logSeverity == LOG_NORMAL && logType == LOG_NET)) {
++  const bool runtimeNotice = logType == LOG_MSG &&
++      (strncmp(format,"MT32:",5)==0 || strncmp(format,"MIDI:",5)==0 || strncmp(format,"RTZ ",4)==0);
++  if (logSeverity != LOG_ERROR && !(logSeverity == LOG_NORMAL &&
++      (logType == LOG_NET || logType == LOG_REELMAGIC || runtimeNotice))) {
+     return;
+   }
+ 
+diff --git a/targets/dosbox-x-sdl2.cmake b/targets/dosbox-x-sdl2.cmake
+index 58ac2ff..54af1cb 100644
+--- a/targets/dosbox-x-sdl2.cmake
++++ b/targets/dosbox-x-sdl2.cmake
+@@ -796,7 +796,10 @@ if (${EMSCRIPTEN})
+         ${WDOSBOXX_LINK_OPTIONS}
+         "-sASYNCIFY=1"
+         "-sASYNCIFY_IMPORTS=['syncSleep']"
+-        "-sASYNCIFY_WHITELIST=@${TARGETS_DIR}/dosbox-x-asyncify.txt"
++        # Let Binaryen derive the complete suspending call graph. The pinned
++        # upstream allowlist omits MountIso and CMD_LOADHIGH, among others;
++        # they call suspending DOS console/file operations and corrupt the
++        # resumed WASM stack when left uninstrumented. No guest timing change.
+ #       "-sASYNCIFY_STACK_SIZE=16384"
+         "-sEXPORT_NAME='WDOSBOXX'"
+     )

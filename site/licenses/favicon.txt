@@ -1,0 +1,24 @@
+Return to Zork favicon - original Macintosh disc / volume icon
+
+Selected by the project owner from the standard Macintosh release's custom
+volume icon, resource ID -16455, type 'icl8' (1024 bytes, 32x32, 8-bit indexed).
+Colours use the original Macintosh icon palette; transparency uses the matching
+'ICN#' resource's 1-bit mask. No resizing, recolouring or artwork edits.
+
+The same complete icon family also occurs on the Macintosh MPEG disc.
+The two standalone favicon files are build inputs; no disc extraction is
+performed by the website build.
+
+Original icl8 bytes SHA-256:
+  d6830fb13912a999465bc57023833bdd9976e7cff358ea9b046a8c653fecafe0
+Original ICN# bitmap + mask bytes SHA-256:
+  f6339c901d3f79452a76128294a3fd8f7e66dfbf5dba79cf20dd9fa84cfa6a0e
+Standalone favicon.png SHA-256:
+  609f6bb4b39325bde9cc361ec8968d20032937f9bcbf01dea8301e1836cb9aa7
+
+favicon.ico embeds that exact PNG, unchanged, for conventional /favicon.ico
+discovery.
+
+This is original game artwork, not artwork generated for the website and not
+covered by the emulator libraries' open-source licences. All original rights
+remain with their respective owners. No new rights or licence are granted here.

@@ -1,0 +1,28 @@
+diff --git a/native/jsdos/jsdos-mouse.cpp b/native/jsdos/jsdos-mouse.cpp
+index 4e1bb9b..15a0c25 100644
+--- a/native/jsdos/jsdos-mouse.cpp
++++ b/native/jsdos/jsdos-mouse.cpp
+@@ -32,6 +32,9 @@
+ #include "../dosbox/src/ints/int10.h"
+ #include "bios.h"
+ #include "dos_inc.h"
++#ifdef RTZ_BROWSER_MOUSE
++#include "made-mouse.h"
++#endif
+ 
+ static Bitu call_int33,call_int74,int74_ret_callback,call_mouse_bd;
+ static Bit16u ps2cbseg,ps2cbofs;
+@@ -980,6 +983,13 @@ static Bitu INT33_Handler(void) {
+           reg_dx = static_cast<Bit16s>(rel.mickey_y);
+           mouse.mickeyCol = rel.col;
+           mouse.mickeyRow = rel.row;
++#ifdef RTZ_BROWSER_MOUSE
++          short dx = 0, dy = 0;
++          if (RTZMouseReadMotion(dx, dy)) {
++            reg_cx = static_cast<Bit16u>(dx);
++            reg_dx = static_cast<Bit16u>(dy);
++          }
++#endif
+         } break;
+ 	case 0x0c:	/* Define interrupt subroutine parameters */
+ 		mouse.sub_mask=reg_cx;

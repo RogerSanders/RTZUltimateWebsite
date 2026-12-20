@@ -1,0 +1,16 @@
+--- a/data/src/emulator.js
++++ b/data/src/emulator.js
+@@ -992,12 +992,12 @@
+             }
+             this.Module.resumeMainLoop();
+             this.checkSupportedOpts();
++            this.setupSettingsMenu();
+             this.setupDisksMenu();
+             // hide the disks menu if the disk count is not greater than 1
+             if (!(this.gameManager.getDiskCount() > 1)) {
+                 this.diskParent.style.display = "none";
+             }
+-            this.setupSettingsMenu();
+             this.loadSettings();
+             this.updateCheatUI();
+             this.updateGamepadLabels();

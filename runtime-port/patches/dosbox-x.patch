@@ -1,0 +1,119 @@
+diff --git a/src/dosbox.cpp b/src/dosbox.cpp
+index 76ccbeb..ad47ae3 100644
+--- a/src/dosbox.cpp
++++ b/src/dosbox.cpp
+@@ -4313,6 +4313,20 @@ void DOSBOX_SetupConfigSections(void) {
+     Pint->Set_help("Sample rate of the PS1 audio emulation.");
+     Pint->SetBasic(true);
+ 
++#if defined(JSDOS_REELMAGIC)
++    extern void ReelMagic_Init(Section*);
++    secprop=control->AddSection_prop("reelmagic",&ReelMagic_Init,false);
++    secprop->Add_bool("enabled",Property::Changeable::OnlyAtStart,false);
++    secprop->Add_bool("alwaysresident",Property::Changeable::OnlyAtStart,false);
++    secprop->Add_bool("vgadup5hack",Property::Changeable::OnlyAtStart,false);
++    secprop->Add_int("audiolevel",Property::Changeable::OnlyAtStart,150);
++    secprop->Add_int("audiofifosize",Property::Changeable::OnlyAtStart,30);
++    secprop->Add_int("audiofifodispose",Property::Changeable::OnlyAtStart,2);
++    secprop->Add_string("initialmagickey",Property::Changeable::OnlyAtStart,"40044041");
++    secprop->Add_int("magicfhack",Property::Changeable::OnlyAtStart,0);
++    secprop->Add_bool("a204debug",Property::Changeable::OnlyAtStart,false);
++    secprop->Add_bool("a206debug",Property::Changeable::OnlyAtStart,false);
++#endif
+     secprop=control->AddSection_prop("joystick",&Null_Init,false);//done
+     Pstring = secprop->Add_string("joysticktype",Property::Changeable::WhenIdle,"auto");
+     Pstring->Set_values(joytypes);
+diff --git a/src/gui/midi_mt32.h b/src/gui/midi_mt32.h
+index f0d4ac7..bed533f 100644
+--- a/src/gui/midi_mt32.h
++++ b/src/gui/midi_mt32.h
+@@ -305,6 +305,18 @@ public:
+ 
+         service->setReversedStereoEnabled(section->Get_bool("mt32.reverse.stereo"));
+         service->setNiceAmpRampEnabled(section->Get_bool("mt32.niceampramp"));
++#if defined(__EMSCRIPTEN__)
++        // Match the quality/MIDI-delivery policy of native DOSBox Staging.
++        // Avoid counter-phase partial cancellation and delayed MIDI bursts;
++        // this changes synth handling, not the guest clock or game data.
++        service->setNicePanningEnabled(true);
++        service->setNicePartialMixingEnabled(true);
++        service->setMIDIDelayMode(MT32Emu::MIDIDelayMode_IMMEDIATE);
++        LOG_MSG("MT32: Staging-compatible handling: nicepanning=%d nicepartialmixing=%d mididelay=%s",
++                int(service->isNicePanningEnabled()),
++                int(service->isNicePartialMixingEnabled()),
++                service->getMIDIDelayMode() == MT32Emu::MIDIDelayMode_IMMEDIATE ? "immediate" : "delayed");
++#endif
+         if(section->Get_bool("mt32.engage.channel1")) {
+            uint8_t channelAssignmentSysex[] = { 0x10, 0x00, 0x0d, 0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x09 };
+             service->writeSysex(16, channelAssignmentSysex, sizeof channelAssignmentSysex);
+diff --git a/src/hardware/vga_dac.cpp b/src/hardware/vga_dac.cpp
+index 509d42f..e23c58b 100644
+--- a/src/hardware/vga_dac.cpp
++++ b/src/hardware/vga_dac.cpp
+@@ -20,6 +20,9 @@
+ #include "inout.h"
+ #include "logging.h"
+ #include "render.h"
++#if defined(JSDOS_REELMAGIC)
++#include "vga_reelmagic_override.h"
++#endif
+ #include "vga.h"
+ 
+ extern bool vga_enable_3C6_ramdac;
+diff --git a/src/hardware/vga_draw.cpp b/src/hardware/vga_draw.cpp
+index 06c6253..c9105ef 100644
+--- a/src/hardware/vga_draw.cpp
++++ b/src/hardware/vga_draw.cpp
+@@ -47,6 +47,9 @@
+ #include "pc98_cg.h"
+ #include "pc98_gdc.h"
+ #include "pc98_gdc_const.h"
++#if defined(JSDOS_REELMAGIC)
++#include "vga_reelmagic_override.h"
++#endif
+ 
+ #if (C_SSHOT) || (C_AVCODEC)
+ #include <zlib.h>
+diff --git a/src/hardware/vga_other.cpp b/src/hardware/vga_other.cpp
+index ea937c7..b8d2ddb 100644
+--- a/src/hardware/vga_other.cpp
++++ b/src/hardware/vga_other.cpp
+@@ -27,6 +27,9 @@
+ #include "mem.h"
+ #include "pic.h"
+ #include "render.h"
++#if defined(JSDOS_REELMAGIC)
++#include "vga_reelmagic_override.h"
++#endif
+ #include "mapper.h"
+ #include "control.h"
+ #include "../ints/int10.h"
+diff --git a/src/ints/mouse.cpp b/src/ints/mouse.cpp
+index 835ecfc..c95fd10 100644
+--- a/src/ints/mouse.cpp
++++ b/src/ints/mouse.cpp
+@@ -42,6 +42,10 @@
+ #include "setup.h"
+ #include "control.h"
+ #include "SDL.h"
++#ifdef JSDOS_REELMAGIC
++#define RTZ_BROWSER_MOUSE 1
++#include "made-mouse.h"
++#endif
+ 
+ #if defined(_MSC_VER)
+ # pragma warning(disable:4244) /* const fmath::local::uint64_t to double possible loss of data */
+@@ -1611,6 +1615,13 @@ void Mouse_Read_Motion_Data() {
+     const auto locked = MOUSE_IsLocked();
+     reg_cx = (uint16_t)static_cast<int16_t>(locked ? mouse.mickey_x : 0);
+     reg_dx = (uint16_t)static_cast<int16_t>(locked ? mouse.mickey_y : 0);
++#ifdef RTZ_BROWSER_MOUSE
++    short rtz_dx = 0, rtz_dy = 0;
++    if (RTZMouseReadMotion(rtz_dx, rtz_dy)) {
++        reg_cx = static_cast<uint16_t>(rtz_dx);
++        reg_dx = static_cast<uint16_t>(rtz_dy);
++    }
++#endif
+     mouse.mickey_x = 0;
+     mouse.mickey_y = 0;
+     Mouse_Used();

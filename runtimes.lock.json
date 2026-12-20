@@ -1,0 +1,296 @@
+{
+  "version": 1,
+  "features": [
+    "DOSBox classic and DOSBox-X",
+    "Munt MT-32",
+    "ReelMagic MPEG",
+    "MADE absolute mouse",
+    "PC-FX, PlayStation and Saturn"
+  ],
+  "files": {
+    "vendor/emulatorjs/data/compression/extract7z.js": {
+      "bytes": 280155,
+      "sha256": "4ac9933b995a516cb6b3ca4027db860278372a20c21c405d93ceb1998498853a"
+    },
+    "vendor/emulatorjs/data/compression/extractzip.js": {
+      "bytes": 196199,
+      "sha256": "3cc825428724213acd43d30552a78008e0869b2326de17dee240dbff9ee2f629"
+    },
+    "vendor/emulatorjs/data/compression/libunrar.js": {
+      "bytes": 66684,
+      "sha256": "bc35b98ec95020ec047f4762de3e66629741eee3826022195498d2a1e0fc102c"
+    },
+    "vendor/emulatorjs/data/compression/libunrar.wasm": {
+      "bytes": 173799,
+      "sha256": "e4ea9bd0b13a9767916b424469e30205f47f267ecd9125ed56fb9ff0b9bc1b58"
+    },
+    "vendor/emulatorjs/data/compression/README.md": {
+      "bytes": 189,
+      "sha256": "c01bf373463b6eac94ce2db8f6102010c104683bd70203e9b1343865693d1db5"
+    },
+    "vendor/emulatorjs/data/cores/mednafen_pcfx-legacy-wasm.data": {
+      "bytes": 951926,
+      "sha256": "77c01ee45a7c694f8397009636182b2a8b7557b0353c2ea7bade64ab4088ba3a"
+    },
+    "vendor/emulatorjs/data/cores/mednafen_pcfx-thread-legacy-wasm.data": {
+      "bytes": 1013377,
+      "sha256": "ebf3e908514e720a9198b9cca4854b7dc629a62591e42577719cbd2692beb2d4"
+    },
+    "vendor/emulatorjs/data/cores/mednafen_pcfx-thread-wasm.data": {
+      "bytes": 1015112,
+      "sha256": "0cfad7733ee2f390e7fef109b8eb986ecb15ea6736fe44e4636fa51b4ab3fd56"
+    },
+    "vendor/emulatorjs/data/cores/mednafen_pcfx-wasm.data": {
+      "bytes": 953008,
+      "sha256": "7a49a92992d463afc1f414dc5f3eff99613ae9340fbf137a10b6df0ac890f29e"
+    },
+    "vendor/emulatorjs/data/cores/mednafen_psx_hw-legacy-wasm.data": {
+      "bytes": 1205923,
+      "sha256": "6309e0ce0a6055fa3a0997c22c33fb0d55f775d05f6a2fa669b7ebaeb236a453"
+    },
+    "vendor/emulatorjs/data/cores/mednafen_psx_hw-thread-legacy-wasm.data": {
+      "bytes": 1273583,
+      "sha256": "ee002127b5e4c1acdd9aa6df23b42a9c16a7ded6007a98b83ee84797d2c930b6"
+    },
+    "vendor/emulatorjs/data/cores/mednafen_psx_hw-thread-wasm.data": {
+      "bytes": 1273844,
+      "sha256": "6e8c9ca50daba3d4c1e1e36f9b9328b8ff52232caf4613cfc6808d755dfcf304"
+    },
+    "vendor/emulatorjs/data/cores/mednafen_psx_hw-wasm.data": {
+      "bytes": 1205465,
+      "sha256": "29d771779b83b4bfb2be1cf5743b26e7b2897c7fcfb87422cefe2f3a47a63e36"
+    },
+    "vendor/emulatorjs/data/cores/package.json": {
+      "bytes": 2693,
+      "sha256": "b4e81cbe374449913936d219957c1c2ef5c4248741ad984f5dc1e32dbc95a617"
+    },
+    "vendor/emulatorjs/data/cores/README.md": {
+      "bytes": 427,
+      "sha256": "ec0354ffd59788fddabc2908d218127456092f8c9c0e6be7d16dcf7c158ac838"
+    },
+    "vendor/emulatorjs/data/cores/reports/mednafen_pcfx.json": {
+      "bytes": 127,
+      "sha256": "43404cd63ee017b7a459b1b495af156a6688db74d2285709652c4c8cbdc326d0"
+    },
+    "vendor/emulatorjs/data/cores/reports/mednafen_psx_hw.json": {
+      "bytes": 152,
+      "sha256": "43c384629791f6cbc9c7179fc4ba7fc8de1f944c2d466846a38fbe94aa5d53f5"
+    },
+    "vendor/emulatorjs/data/cores/reports/yabause.json": {
+      "bytes": 121,
+      "sha256": "8d32a3a96f0bcb1c6a1e82cfb48fabf11e3d817f9c4a6628a800fe1b0e31844e"
+    },
+    "vendor/emulatorjs/data/cores/yabause-legacy-wasm.data": {
+      "bytes": 990428,
+      "sha256": "2ff77ea6321dfa5aa0e1960bc67cda7ac75a53d154c33beea8a0bae5c2e3c4b8"
+    },
+    "vendor/emulatorjs/data/cores/yabause-thread-legacy-wasm.data": {
+      "bytes": 1050475,
+      "sha256": "672837dd05525130dd913c5fc00b2a523d3feae54bcdca33e82628b76ac71703"
+    },
+    "vendor/emulatorjs/data/cores/yabause-thread-wasm.data": {
+      "bytes": 1051299,
+      "sha256": "555fef07c65b1e9bbc1bfefd258af1a6afee163180a0ba8484ede73e01c0ae89"
+    },
+    "vendor/emulatorjs/data/cores/yabause-wasm.data": {
+      "bytes": 991166,
+      "sha256": "ab253ac263bd98e3124e2ca45ff581e97673426ed06ecec0025333060cd8127c"
+    },
+    "vendor/emulatorjs/data/emulator.css": {
+      "bytes": 33532,
+      "sha256": "0ba5b1ce183b6ecb95c17e54e89fbae77697ebb94ec23caca5fd19f9b569defe"
+    },
+    "vendor/emulatorjs/data/emulator.min.css": {
+      "bytes": 33532,
+      "sha256": "0ba5b1ce183b6ecb95c17e54e89fbae77697ebb94ec23caca5fd19f9b569defe"
+    },
+    "vendor/emulatorjs/data/emulator.min.js": {
+      "bytes": 591876,
+      "sha256": "5d36263efce345dd146832ef466d80aede02311aca668b0a1cf28820352ea375"
+    },
+    "vendor/emulatorjs/data/loader.js": {
+      "bytes": 7594,
+      "sha256": "69e0903bf1e2f62ced78895e7e511fa26e11316f7eb734925c35e919ba1287b2"
+    },
+    "vendor/emulatorjs/data/localization/af-FR.json": {
+      "bytes": 10847,
+      "sha256": "98c0a0748b8a79c4888b756cc032721203bd07ab1e01c82ceb78bf507531bae9"
+    },
+    "vendor/emulatorjs/data/localization/ar-AR.json": {
+      "bytes": 9834,
+      "sha256": "7f08398ad9cf828c1c6d8cdaa65f9352d4873691475e14b76cbb11b802f8dc28"
+    },
+    "vendor/emulatorjs/data/localization/ben-BEN.json": {
+      "bytes": 12548,
+      "sha256": "09a2adec9d6d26cbf1b007f1f39f3787f487fe421cae499048712a261e540545"
+    },
+    "vendor/emulatorjs/data/localization/de-GER.json": {
+      "bytes": 8758,
+      "sha256": "370590727debfb65fbd07c6622bb4ddc8ab25c465aeaa83f9d4ec7ad6552d8dd"
+    },
+    "vendor/emulatorjs/data/localization/el-GR.json": {
+      "bytes": 11271,
+      "sha256": "304ebd42b2275028deab2806022238e80f4c0470f982f86788ad4cafec8b94bd"
+    },
+    "vendor/emulatorjs/data/localization/en-US.json": {
+      "bytes": 9825,
+      "sha256": "b0c9a9bb92ecd2d03614ee2b0eeda160e883ee79ea94d9e8131addb92c5803f9"
+    },
+    "vendor/emulatorjs/data/localization/es-ES.json": {
+      "bytes": 9601,
+      "sha256": "88be7f8de1e1fce480ce8883a975fc7c7985208e5b100a297591cea07bc97e46"
+    },
+    "vendor/emulatorjs/data/localization/fa-AF.json": {
+      "bytes": 10778,
+      "sha256": "e9e21fb390ebcc5c1170ccf4fbc62caece7997f0c14bd4da5da2e3720c864103"
+    },
+    "vendor/emulatorjs/data/localization/hi-HI.json": {
+      "bytes": 12787,
+      "sha256": "63b7e7a676facd3e29e352e92f716f4a1065b606e2bf302e5fdd3dec531b1182"
+    },
+    "vendor/emulatorjs/data/localization/it-IT.json": {
+      "bytes": 8721,
+      "sha256": "90b2febc77fa1c4ed672f5669dfedddc5f40409e2ddbe0d84e43366ea9e957c3"
+    },
+    "vendor/emulatorjs/data/localization/ja-JA.json": {
+      "bytes": 9543,
+      "sha256": "bcde0373941009e441094c2a75736598ca7ed0e6b7c09ab7f7a6bc5a7afa068a"
+    },
+    "vendor/emulatorjs/data/localization/jv-JV.json": {
+      "bytes": 8388,
+      "sha256": "16e5f8d17eae444268a1c7fd7833a955201e7090af54d69ddfb4c075cd53e710"
+    },
+    "vendor/emulatorjs/data/localization/ko-KO.json": {
+      "bytes": 10925,
+      "sha256": "c5822e658e952dc1f20cfee36a1be8b3d6f5ad3026e3b4ad5ab42af6aebdefa9"
+    },
+    "vendor/emulatorjs/data/localization/pt-BR.json": {
+      "bytes": 13209,
+      "sha256": "6aced4ba66a75ffaac8b43db3e4bd1678e9d6a781b508ecf38a21b8bc3047474"
+    },
+    "vendor/emulatorjs/data/localization/README.md": {
+      "bytes": 2684,
+      "sha256": "bb6832a0cbc3feb5ab5cc0ad86606f830bd06d118703e6964476b78f41c5eb55"
+    },
+    "vendor/emulatorjs/data/localization/retroarch.json": {
+      "bytes": 30095,
+      "sha256": "31e0c9c1876402da54219ad6da5294eafe78e94d4663e7d2b02193d1b14925b7"
+    },
+    "vendor/emulatorjs/data/localization/ro-RO.json": {
+      "bytes": 9350,
+      "sha256": "a58ad0f67d49c56db5f4e274e2cd1a03581b593ba4a6321dffc6ef129ecc373a"
+    },
+    "vendor/emulatorjs/data/localization/ru-RU.json": {
+      "bytes": 10950,
+      "sha256": "9ac48f105165af995fe48180f2f9fc84661755a44647cfa571a3f69e33ca1476"
+    },
+    "vendor/emulatorjs/data/localization/tr-TR.json": {
+      "bytes": 8849,
+      "sha256": "37aa1368de761196f439604a1b04b0d11e2858a3bdcc7c392db37e6306d02ecc"
+    },
+    "vendor/emulatorjs/data/localization/vi-VN.json": {
+      "bytes": 9014,
+      "sha256": "60c6d3a730a067f3f8af8cb12cec96d275221b5c6c89cade8285345e38e99605"
+    },
+    "vendor/emulatorjs/data/localization/zh-CN.json": {
+      "bytes": 10521,
+      "sha256": "a20b7d3c3395d3cce4d697b45555e4228c076f07caba1c2bcf76bb66bedb79d2"
+    },
+    "vendor/emulatorjs/data/src/compression.js": {
+      "bytes": 6409,
+      "sha256": "bd6723ec29fee8de81118cfbddfcb53301b8f41f7c6fb22c2de44dedbf111c2c"
+    },
+    "vendor/emulatorjs/data/src/emulator.js": {
+      "bytes": 347933,
+      "sha256": "9097e9d33ae6df06a8a76ec3c9e05683420c4ae68aff243e3c4ece38ad777cfc"
+    },
+    "vendor/emulatorjs/data/src/GameManager.js": {
+      "bytes": 19048,
+      "sha256": "f026130eda3648557498c54c70cbb5b36fd71b088e7e42e5a13e413aab11d888"
+    },
+    "vendor/emulatorjs/data/src/gamepad.js": {
+      "bytes": 6054,
+      "sha256": "27707ee9256cf3e1a6f32d1c3c42f2aed991d637773699fff566008229cc09c8"
+    },
+    "vendor/emulatorjs/data/src/nipplejs.js": {
+      "bytes": 20259,
+      "sha256": "cf745190f5dc5db942ad54f5683d56c6d6da445646f4b4fc23c049c9985a04df"
+    },
+    "vendor/emulatorjs/data/src/shaders.js": {
+      "bytes": 139565,
+      "sha256": "79bcd4c35740b2858fc28f2f1894ddb8f483f1aba6f564869a713515726fe902"
+    },
+    "vendor/emulatorjs/data/src/socket.io.min.js": {
+      "bytes": 46831,
+      "sha256": "b0e735814f8dcfecd6cdb8a7ce95a297a7e1e5f2727a29e6f5901801d52fa0c5"
+    },
+    "vendor/emulatorjs/data/src/storage.js": {
+      "bytes": 4600,
+      "sha256": "06759f310bb2d782d2728e1d3417a0d8f613eff935d2959c1a705670041a6f2e"
+    },
+    "vendor/emulatorjs/data/version.json": {
+      "bytes": 126,
+      "sha256": "d8991427000a96fb97daefdb62178071e9bbff911760706148e584ae8d69f9e7"
+    },
+    "vendor/emulatorjs/LICENSE": {
+      "bytes": 35111,
+      "sha256": "a617fab6d251b3302b1cb2c1c94f52d1c584f6fcb2fc218ec1a475bc08053a61"
+    },
+    "vendor/hash-wasm/LICENSE": {
+      "bytes": 1630,
+      "sha256": "c14dea172f72f2714284a0ac2ab1b00b5352a01409d58255a46227ffc541debd"
+    },
+    "vendor/hash-wasm/sha256.umd.min.js": {
+      "bytes": 18616,
+      "sha256": "ed7f5896b41aba98909ab143264c5b2ae5c81abf2e47f08dd2d1c0d02ce623de"
+    },
+    "vendor/js-dos/GPL-2.0.txt": {
+      "bytes": 18334,
+      "sha256": "93c59ba0fd92fef7746f0e0809cb49a0c27ab21376da0ac6a583688401afd441"
+    },
+    "vendor/js-dos/js-dos.css": {
+      "bytes": 118505,
+      "sha256": "f993bf4a75912af05cf6d953815e6038adfdc57dd62c3cf9f69f7dd7f43ee2ac"
+    },
+    "vendor/js-dos/js-dos.js": {
+      "bytes": 330754,
+      "sha256": "de399d3a7c295d4b2143864f9f58f3af7d5328be707ba26aa9272016f33a3da7"
+    },
+    "vendor/js-dos/NOTICE.txt": {
+      "bytes": 386,
+      "sha256": "adb11be0e1ca4822595fb8cfd5d69daa6dce817d75ec2f187414a954e377880f"
+    },
+    "emulators-reelmagic/emulators.js": {
+      "bytes": 91065,
+      "sha256": "52598b412977a892fa81c5613c653ed233e06732972c02897d8eac115b941075"
+    },
+    "emulators-reelmagic/LICENSE": {
+      "bytes": 18092,
+      "sha256": "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643"
+    },
+    "emulators-reelmagic/wdosbox-x.js": {
+      "bytes": 285777,
+      "sha256": "9405386e8ff528088b033f5e1ae585d301d5f9a7cf6c69430c46745fed208c7d"
+    },
+    "emulators-reelmagic/wdosbox-x.wasm": {
+      "bytes": 12585680,
+      "sha256": "23b2e68ebb45e8a285a767cfd6123c1300b548feb2d0c1f9c07948ee0fd9f0f3"
+    },
+    "emulators-reelmagic/wdosbox.js": {
+      "bytes": 114258,
+      "sha256": "3427e3b413298c8b685c235a15e8cc769a304c219e42a81990e0ac679b41170a"
+    },
+    "emulators-reelmagic/wdosbox.wasm": {
+      "bytes": 2707179,
+      "sha256": "777c85930c9eebe1698254ec76e8649a358bf61351214cb5e8d26e6cb0d735d7"
+    },
+    "emulators-reelmagic/wlibzip.js": {
+      "bytes": 72957,
+      "sha256": "b8e55c2aa4c96e961c9965f289c0f40b5d44f02a557dcf980ddc29787b493842"
+    },
+    "emulators-reelmagic/wlibzip.wasm": {
+      "bytes": 112483,
+      "sha256": "25064d970c42ca7ea0fdb8b058204d6e41cc8826a676219677772f5591e8337b"
+    }
+  }
+}

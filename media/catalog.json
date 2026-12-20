@@ -1,0 +1,162 @@
+{
+  "version": 1,
+  "editions": {
+    "ultimate": {
+      "assets": {
+        "disc": {
+          "file": "disc.zip",
+          "bytes": 473884447,
+          "sha256": "aefba58bc462e03b37372c0460989fba1c7c10b5806b13c5c223a29a3cb77225"
+        }
+      }
+    },
+    "dos-floppy": {
+      "assets": {
+        "cDrive": {
+          "file": "c-drive.zip",
+          "bytes": 18006517,
+          "sha256": "58a82ef6bb17bd2e182ae0e042d07fece654305722c4824de337589f2b71cd67"
+        }
+      }
+    },
+    "dos-cd": {
+      "assets": {
+        "cDrive": {
+          "file": "c-drive.zip",
+          "bytes": 905022,
+          "sha256": "edc3c770542f9a396de0bcad073435c86faec91037f9079bd6a635c52ff4860c"
+        },
+        "disc": {
+          "file": "disc.zip",
+          "bytes": 341813728,
+          "sha256": "bde1e5bbe11f3c69a0ac84ff50aa7680b16b77b14a0cf73d0cfef5f65d042026"
+        }
+      }
+    },
+    "dos-reelmagic": {
+      "assets": {
+        "cDrive": {
+          "file": "c-drive.zip",
+          "bytes": 896331,
+          "sha256": "44d0668128716baccfd8c0aae08e21c1438aeb770d643287a58128a9d0a351fb"
+        },
+        "disc": {
+          "file": "disc.zip",
+          "bytes": 610405288,
+          "sha256": "bbab42c09caa61ac63ecf37d444ec968e06064df3b425a68ac23c29078fb6bd2"
+        }
+      }
+    },
+    "macintosh": {
+      "assets": {
+        "disc": {
+          "file": "disc.zip",
+          "bytes": 356586829,
+          "sha256": "a63e368d28d48a19d2e5f5ad5993e0fd94478cb10072dde0ce1d4454ebc258da"
+        }
+      }
+    },
+    "macintosh-ppc": {
+      "assets": {
+        "disc": {
+          "file": "disc.zip",
+          "bytes": 356586987,
+          "sha256": "3281b848f1d077bc70caf988cf0087900b13e9124b71f151845bb5fd6a19c7e9"
+        }
+      }
+    },
+    "macintosh-mpeg": {
+      "assets": {
+        "disc": {
+          "file": "disc.zip",
+          "bytes": 488593953,
+          "sha256": "2118ac988a8a2585242b639011c454e9b8a8ccde649d981c8b167ffbb46114aa"
+        }
+      }
+    },
+    "fm-towns": {
+      "assets": {
+        "cDrive": {
+          "file": "c-drive.zip",
+          "bytes": 894189,
+          "sha256": "7d57755822b2e58e78e69954d5f4e78ad0649404d65899fa98b0ef1a9f670e9e"
+        },
+        "disc": {
+          "file": "disc.zip",
+          "bytes": 357668493,
+          "sha256": "f922ee56d2246126d1249bf2d060531b60a614406b45d17b079247f51d071d06"
+        }
+      }
+    },
+    "pc-98": {
+      "assets": {
+        "cDrive": {
+          "file": "c-drive.zip",
+          "bytes": 894182,
+          "sha256": "6839472e3289288d71e52c46da0046ad03fb65a450998b9f7cb06f9504a88270"
+        },
+        "disc": {
+          "file": "disc.zip",
+          "bytes": 357668493,
+          "sha256": "c5757ba3ba4941ba39c194c646aeef4f35dda958db9b3ac7144be2bcf7d1ab44"
+        }
+      }
+    },
+    "ibm-japan": {
+      "assets": {
+        "cDrive": {
+          "file": "c-drive.zip",
+          "bytes": 894212,
+          "sha256": "a11f5867096a7f3313af8183a8dba69055b7efe08908f29321dfbc701617c72f"
+        },
+        "disc": {
+          "file": "disc.zip",
+          "bytes": 357668493,
+          "sha256": "543c5f6ebc84cc71d05bcb88138d673402cda5ee7b559ba9cd8a48679da60db5"
+        }
+      }
+    },
+    "pc-fx": {
+      "assets": {
+        "game": {
+          "file": "game.zip",
+          "bytes": 342600783,
+          "sha256": "d97ac847dff98132949304eb8695acf1df1150f78042692b480a5ce7ab064091"
+        },
+        "bios": {
+          "file": "pcfx.rom",
+          "bytes": 1048576,
+          "sha256": "285b247298aa42b411ad67555e9f591b851c25d26c69ffdf6906786b8c99df18"
+        }
+      }
+    },
+    "playstation": {
+      "assets": {
+        "game": {
+          "file": "game.zip",
+          "bytes": 984532813,
+          "sha256": "f7409ca81e9a65a7461916b057ddac7740eb4a5c6fdc7ad2a0760240b6960904"
+        },
+        "bios": {
+          "file": "scph5500.bin",
+          "bytes": 524288,
+          "sha256": "9c0421858e217805f4abe18698afea8d5aa36ff0727eb8484944e00eb5e7eadb"
+        }
+      }
+    },
+    "saturn": {
+      "assets": {
+        "game": {
+          "file": "game.zip",
+          "bytes": 535964659,
+          "sha256": "704deb0966b6dc9dcaa00b73ca8cc4822b7af2725110718d28a2c5928604375c"
+        },
+        "bios": {
+          "file": "saturn_bios.bin",
+          "bytes": 524288,
+          "sha256": "dcfef4b99605f872b6c3b6d05c045385cdea3d1b702906a0ed930df7bcb7deac"
+        }
+      }
+    }
+  }
+}

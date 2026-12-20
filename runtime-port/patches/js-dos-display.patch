@@ -1,0 +1,58 @@
+--- a/src/store/dos.ts
++++ b/src/store/dos.ts
+@@ -25,7 +25,7 @@
+ export const SockdrivePreloadValues = <const>["none", "all", "default"];
+ export type SockdrivePreload = typeof SockdrivePreloadValues[number];
+ 
+-export const ImageRenderingValues = <const>["pixelated", "smooth"];
++export const ImageRenderingValues = <const>["pixelated", "smooth", "scanlines"];
+ export type ImageRendering = typeof ImageRenderingValues[number];
+ 
+ export interface EmulatorStats {
+--- a/src/window/dos/dos-runtime.tsx
++++ b/src/window/dos/dos-runtime.tsx
+@@ -137,7 +137,11 @@
+ function useRenderImage(canvas: HTMLCanvasElement): void {
+     const rendering = useSelector((state: State) => state.dos.imageRendering);
+     useEffect(() => {
+-        canvas.style.imageRendering = rendering === "smooth" ? "auto" : rendering;
++        if ((globalThis as any).RTZ_DOSRender) {
++            (globalThis as any).RTZ_DOSRender.setMode(canvas, rendering);
++        } else {
++            canvas.style.imageRendering = rendering === "smooth" ? "auto" : "pixelated";
++        }
+     }, [canvas, rendering]);
+ }
+ 
+--- a/src/window/dos/render/webgl.ts
++++ b/src/window/dos/render/webgl.ts
+@@ -29,6 +29,9 @@
+                       ci: CommandInterface,
+                       nonSerializableStore: NonSerializableStore,
+                       forceAspect?: number) {
++    if ((globalThis as any).RTZ_DOSRender) {
++        return (globalThis as any).RTZ_DOSRender.webGl(canvas, ci, nonSerializableStore, forceAspect);
++    }
+     const gl = nonSerializableStore.gl ?? canvas.getContext("webgl");
+     if (gl === null) {
+         throw new Error("Unable to create webgl context on given canvas");
+--- a/src/window/dos/render/canvas.ts
++++ b/src/window/dos/render/canvas.ts
+@@ -4,6 +4,7 @@
+ export function canvas(canvas: HTMLCanvasElement,
+                        ci: CommandInterface,
+                        forceAspect?: number) {
++    (globalThis as any).RTZ_DOSRender?.fallback(canvas);
+     const context = canvas.getContext("2d");
+     if (context === null) {
+         throw new Error("Unable to create 2d context on given canvas");
+--- a/src/window/dos/render/offscreen.ts
++++ b/src/window/dos/render/offscreen.ts
+@@ -4,6 +4,7 @@
+ export function offscreenCanvas(canvas: HTMLCanvasElement,
+                                 ci: CommandInterface,
+                                 forceAspect?: number) {
++    (globalThis as any).RTZ_DOSRender?.fallback(canvas);
+     let frameWidth = 0;
+     let frameHeight = 0;
+ 

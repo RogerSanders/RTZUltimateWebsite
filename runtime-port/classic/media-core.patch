@@ -1,0 +1,112 @@
+diff --git a/src/dosbox.cpp b/src/dosbox.cpp
+index 00bd35b..6ce8f9d 100644
+--- a/src/dosbox.cpp
++++ b/src/dosbox.cpp
+@@ -620,7 +620,11 @@ void DOSBOX_Init(void) {
+ 
+ 	const char* mputypes[] = { "intelligent", "uart", "none",0};
+ 	// FIXME: add some way to offer the actually available choices.
+-	const char *devices[] = { "default", "win32", "alsa", "oss", "coreaudio", "coremidi","none", 0};
++	const char *devices[] = { "default", "win32", "alsa", "oss", "coreaudio", "coremidi",
++#ifdef RTZ_CLASSIC_MT32
++		"mt32",
++#endif
++		"none", 0};
+ 	Pstring = secprop->Add_string("mpu401",Property::Changeable::WhenIdle,"intelligent");
+ 	Pstring->Set_values(mputypes);
+ 	Pstring->Set_help("Type of MPU-401 to emulate.");
+@@ -637,6 +641,11 @@ void DOSBOX_Init(void) {
+ 	                  "In that case, add 'delaysysex', for example: midiconfig=2 delaysysex\n"
+ 	                  "See the README/Manual for more details.");
+ 
++#ifdef RTZ_CLASSIC_MT32
++    extern void RTZMT32AddConfig(Section_prop*);
++    RTZMT32AddConfig(secprop);
++#endif
++
+ #if C_DEBUG
+ 	secprop=control->AddSection_prop("debug",&DEBUG_Init);
+ #endif
+@@ -843,6 +852,22 @@ void DOSBOX_Init(void) {
+ #endif
+ //	secprop->AddInitFunction(&CREDITS_Init);
+ 
++#ifdef RTZ_CLASSIC_REELMAGIC
++    // DOS/MSCDEX/drives must exist before the resident FMP driver is installed.
++    extern void ReelMagic_Init(Section*);
++    secprop=control->AddSection_prop("reelmagic",&ReelMagic_Init,false);
++    secprop->Add_bool("enabled",Property::Changeable::OnlyAtStart,false);
++    secprop->Add_bool("alwaysresident",Property::Changeable::OnlyAtStart,false);
++    secprop->Add_bool("vgadup5hack",Property::Changeable::OnlyAtStart,false);
++    secprop->Add_int("audiolevel",Property::Changeable::OnlyAtStart,150);
++    secprop->Add_int("audiofifosize",Property::Changeable::OnlyAtStart,30);
++    secprop->Add_int("audiofifodispose",Property::Changeable::OnlyAtStart,2);
++    secprop->Add_string("initialmagickey",Property::Changeable::OnlyAtStart,"40044041");
++    secprop->Add_int("magicfhack",Property::Changeable::OnlyAtStart,0);
++    secprop->Add_bool("a204debug",Property::Changeable::OnlyAtStart,false);
++    secprop->Add_bool("a206debug",Property::Changeable::OnlyAtStart,false);
++#endif
++
+ 	//TODO ?
+ 	secline=control->AddSection_line("autoexec",&AUTOEXEC_Init);
+ 	MSG_Add("AUTOEXEC_CONFIGFILE_HELP",
+diff --git a/src/gui/midi.cpp b/src/gui/midi.cpp
+index 2a8a5b3..ac3b06f 100644
+--- a/src/gui/midi.cpp
++++ b/src/gui/midi.cpp
+@@ -234,6 +234,10 @@ void MIDI_Destroy(Section* /*sec*/){
+ 	delete test;
+ }
+ void MIDI_Init(Section * sec) {
++#ifdef RTZ_CLASSIC_MT32
++	extern void RTZMT32Register();
++	RTZMT32Register();
++#endif
+ 	test = new MIDI(sec);
+ 	sec->AddDestroyFunction(&MIDI_Destroy,true);
+ }
+diff --git a/src/hardware/vga_dac.cpp b/src/hardware/vga_dac.cpp
+index 04fa710..d8c4470 100644
+--- a/src/hardware/vga_dac.cpp
++++ b/src/hardware/vga_dac.cpp
+@@ -21,6 +21,10 @@
+ #include "render.h"
+ #include "vga.h"
+ #include "mem.h"
++#ifdef RTZ_CLASSIC_REELMAGIC
++#include "reelmagic-compat.h"
++#include "vga_reelmagic_override.h"
++#endif
+ 
+ /*
+ 3C6h (R/W):  PEL Mask
+diff --git a/src/hardware/vga_draw.cpp b/src/hardware/vga_draw.cpp
+index c0902d8..b122158 100644
+--- a/src/hardware/vga_draw.cpp
++++ b/src/hardware/vga_draw.cpp
+@@ -25,6 +25,10 @@
+ #include "../gui/render_scalers.h"
+ #include "vga.h"
+ #include "pic.h"
++#ifdef RTZ_CLASSIC_REELMAGIC
++#include "reelmagic-compat.h"
++#include "vga_reelmagic_override.h"
++#endif
+ 
+ //#undef C_DEBUG
+ //#define C_DEBUG 1
+diff --git a/src/hardware/vga_other.cpp b/src/hardware/vga_other.cpp
+index 3f3f4f1..7cf206d 100644
+--- a/src/hardware/vga_other.cpp
++++ b/src/hardware/vga_other.cpp
+@@ -26,6 +26,10 @@
+ #include "pic.h"
+ #include "render.h"
+ #include "mapper.h"
++#ifdef RTZ_CLASSIC_REELMAGIC
++#include "reelmagic-compat.h"
++#include "vga_reelmagic_override.h"
++#endif
+ 
+ static void write_crtc_index_other(Bitu /*port*/,Bitu val,Bitu /*iolen*/) {
+ 	vga.other.index=(Bit8u)val;

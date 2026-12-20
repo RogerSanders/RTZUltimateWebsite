@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Return to Zork console player</title>
+<link rel="icon" href="./favicon.ico" sizes="32x32">
+<link rel="icon" type="image/png" href="./favicon.png" sizes="32x32">
+<meta name="color-scheme" content="dark">
+<style>html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#111;color:#fff;font-family:system-ui,sans-serif}#game{position:absolute;inset:0}#message{position:absolute;z-index:10;padding:18px;color:#ccc;font-size:14px}#desktop-controls{position:absolute;z-index:20;bottom:40px;left:10px;right:10px;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;background:#111c;padding:8px}#desktop-controls[hidden]{display:none}#desktop-controls button{font:inherit;color:#fff;background:#333;border:1px solid #aaa;border-radius:4px;padding:9px 13px;touch-action:none}</style>
+</head><body><div id="message">Preparing emulator…</div><div id="game"></div>
+<script src="./console-controls.js"></script>
+<script src="./console-state-store.js"></script>
+<script src="./save-transfer.js"></script>
+<script src="./console-saves.js"></script>
+<script src="./vendor/hash-wasm/sha256.umd.min.js"></script>
+<script src="./game-cache.js"></script>
+<script src="./console-cache.js"></script>
+<script>
+/* Isolated EmulatorJS globals, loaded only after a parent Play action. */
+(() => {
+  'use strict';
+  let booted = false;
+  let edition = '';
+  let controlsVisible = false;
+  let controls = null;
+  let stateBusy = false;
+  let nativeSaves = null;
+  const status = (message) => { document.getElementById('message').textContent = message; };
+  const tell = (type, more = {}) => parent.postMessage({ type, edition, ...more }, window.location.origin);
+  for (const level of ['log','warn','error']) {
+    const original = console[level].bind(console);
+    console[level] = (...args) => {
+      original(...args);
+      const text = args.map(value => value?.stack || String(value)).join(' ').slice(0,4000);
+      tell('rtz:log', {text: `${level}: ${text}`});
+    };
+  }
+  function loadScript(src) {
+    return new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = src;
+      script.onload = resolve;
+      script.onerror = () => reject(new Error(`Failed to load the console emulator runtime: ${src}`));
+      document.head.append(script);
+    });
+  }
+  window.addEventListener('message', async (event) => {
+    if (event.origin !== window.location.origin || event.source !== parent || !event.data) return;
+    const message = event.data;
+    if (message.type === 'rtz:export-saves' || message.type === 'rtz:replace-saves') {
+      try {
+        if (!nativeSaves) throw new Error('The console is not running yet');
+        const files = message.type === 'rtz:export-saves'
+          ? await nativeSaves.snapshot() : await nativeSaves.replace(message.files);
+        tell('rtz:transfer-result', {request: message.request, files});
+      } catch (error) {
+        tell('rtz:transfer-result', {request: message.request, error: String(error.message || error)});
+      }
+      return;
+    }
+    if (message.type === 'rtz:state') {
+      if (stateBusy) return;
+      stateBusy = true;
+      try {
+        const emulator = window.EJS_emulator;
+        if (!emulator?.started) throw new Error('The console is not running yet');
+        const key = emulator.getBaseFileName() + '.state';
+        if (message.action === 'save') {
+          const state = emulator.gameManager.getState();
+          if (!state?.byteLength) throw new Error('This core did not produce a save state');
+          await window.RTZ_ConsoleStateStore('save',key,state);
+          tell('rtz:state-status', {text:`State saved in this browser (${state.byteLength.toLocaleString()} bytes)`});
+        } else if (message.action === 'load') {
+          const state = await window.RTZ_ConsoleStateStore('load',key);
+          if (!state?.byteLength) throw new Error('No saved state for this edition in this browser');
+          emulator.gameManager.loadState(state);
+          tell('rtz:state-status', {text:'State loaded from this browser'});
+        }
+      } catch(error) { tell('rtz:state-status', {text:`State error: ${error.message || error}`}); }
+      finally { stateBusy = false; }
+      return;
+    }
+    if (message.type === 'rtz:controls') {
+      controlsVisible = !controlsVisible;
+      controls?.show(controlsVisible);
+      return;
+    }
+    if (message.type === 'rtz:sync') {
+      try {
+        const manager = window.EJS_emulator?.gameManager;
+        if (!manager || typeof manager.saveSaveFiles !== 'function') throw new Error('Console save API unavailable');
+        if (nativeSaves) await nativeSaves.sync();
+        else {
+          manager.saveSaveFiles();
+          // saveSaveFiles() is synchronous and merely queues IDBFS writes.
+          // Acknowledge only after the actual browser-storage transaction ends.
+          await new Promise((resolve, reject) => manager.FS.syncfs(false,
+            (error) => error ? reject(error) : resolve()));
+        }
+        tell('rtz:save-ok');
+      } catch (error) { tell('rtz:save-error', { error: String(error.message || error) }); }
+      return;
+    }
+    if (message.type !== 'rtz:start' || booted) return;
+    booted = true;
+    edition = message.edition;
+    document.getElementById('message').hidden = true;
+    try {
+      window.EJS_player = '#game';
+      window.EJS_gameUrl = message.gameUrl;
+      window.EJS_biosUrl = message.biosUrl;
+      window.EJS_core = message.core;
+      controls = window.RTZ_ConsoleControls(message.core, () => window.EJS_emulator?.gameManager);
+      window.EJS_gameName = message.gameName;
+      window.EJS_gameID = message.gameID; // stable, unique between editions
+      window.EJS_pathtodata = message.dataPath;
+      window.EJS_startOnLoaded = true;
+      window.EJS_DEBUG_XX = true;
+      window.EJS_backgroundColor = '#111';
+      window.EJS_cacheConfig = { enabled: false, cacheMaxSizeMB: 0, cacheMaxAgeMins: 0 };
+      // Supported 4.2.3 switch: disables ROM/BIOS/core caches, NOT the separate
+      // saved-state database or the /data/saves IDBFS mount.
+      window.EJS_disableDatabases = true;
+      // Presentation only: retain state APIs and old stored states, but offer
+      // native in-game saving and the site's ZIP transfers instead of states.
+      window.EJS_Buttons = {saveState: false, loadState: false, quickSave: false, quickLoad: false,
+        saveSavFiles: false, loadSavFiles: false};
+      window.EJS_hideSettings = ['save-state-slot', 'save-state-location', 'save-save-interval'];
+      // Ignore obsolete renderer preferences from failed PSX test launches.
+      // This affects settings only; IDBFS saves and saved states are separate.
+      window.EJS_disableLocalStorage = message.core === 'mednafen_psx_hw';
+      // Some 4.2.3 builds still use the older limit.
+      window.EJS_CacheLimit = 0;
+      window.EJS_defaultOptions = {
+        'save-state-location': 'browser',
+        'save-save-interval': '30',
+        // The pinned PSX HW core crashes in its GLES context-reset callback
+        // on this browser. Its built-in software renderer avoids that path
+        // while preserving the same Mednafen emulation and two-disc support.
+        ...(message.core === 'mednafen_psx_hw' ? {'beetle_psx_hw_renderer':'software'} : {})
+      };
+      window.EJS_onGameStart = () => {
+        nativeSaves = window.RTZ_ConsoleSaves(window.EJS_emulator);
+        // Hidden settings are not registered by EmulatorJS's menu builder.
+        // Keep the existing native-save interval active without showing a
+        // misleading "Save States" settings group.
+        window.EJS_emulator.handleSpecialOptions?.('save-save-interval',
+          window.EJS_emulator.getSettingValue?.('save-save-interval') || '30');
+        status(''); document.getElementById('message').hidden = true; tell('rtz:running');
+      };
+      window.EJS_ready = () => {
+        const emulator = window.EJS_emulator;
+        const original = emulator.startGameError.bind(emulator);
+        emulator.startGameError = (error) => {
+          original(error);
+          tell('rtz:error', {error: String(error)});
+        };
+        if (message.assets && window.RTZ_ConsoleMediaCache) {
+          window.RTZ_ConsoleMediaCache(emulator, message.assets, {
+            budgetBytes:message.cacheBudgetBytes, enabled:message.cacheEnabled,
+            onStatus:text=>tell('rtz:cache-status',{text})
+          });
+        }
+      };
+      await loadScript(message.loader);
+    } catch (error) { status(error.message || String(error)); tell('rtz:error', { error: String(error.message || error) }); }
+  });
+  window.addEventListener('unhandledrejection', (event) => {
+    if (booted) tell('rtz:error', {error: String(event.reason?.message || event.reason)});
+  });
+})();
+</script>
+</body></html>

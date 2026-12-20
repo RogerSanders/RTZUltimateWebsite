@@ -1,0 +1,91 @@
+{
+  "dosDefaults": {
+    "engine": "dosbox", "runtimeReady": true,
+    "machine": "svga_s3", "cpuCore": "normal", "cpuType": "486_slow",
+    "cycles": "fixed 25000", "memsize": 32,
+    "mixerBlockSize": 1024, "mixerPrebuffer": 100,
+    "sbBase": "220", "sbIrq": 7, "sbDma": 1, "sbHdma": 5,
+    "mpu401": "intelligent", "midiDevice": "mt32",
+    "sbType": "sb16", "discFormat": "iso", "dosboxConfigExtra": "",
+    "mouseProfile": "made-320x200", "launchCommands": []
+  },
+  "editions": {
+    "ultimate": {
+      "title": "Ultimate Edition", "group": "ultimate", "engine": "dosbox",
+      "requiresInstall": true, "mouseProfile": "made-640x480",
+      "installer": {
+        "command": "D:\\INSTALL.EXE /AUTO /MINIMAL /SOUND:SB16 /MUSIC:MT32 C:\\RTZULT",
+        "workDir": "RTZULT", "launch": "CALL RTZ.BAT"
+      }
+    },
+    "dos-floppy": {
+      "title": "DOS Floppy", "group": "english", "engine": "dosbox",
+      "memsize": 16, "sbType": "sbpro2", "discFormat": "none",
+      "launchCommands": ["LH DRIVERS\\SBPRO", "MADE RTZ -O -X -M:DRIVERS\\MT32MPU", "DRIVERS\\SBPRO U"]
+    },
+    "dos-cd": {
+      "title": "DOS CD", "group": "english", "engine": "dosbox",
+      "memsize": 16, "sbType": "sbpro2", "discFormat": "cue",
+      "launchCommands": ["LH DRIVERS\\SBCLONE", "MADECD RTZCD -P:D:\\ -O -X -L -M:DRIVERS\\MT32MPU", "DRIVERS\\SBCLONE U"]
+    },
+    "dos-reelmagic": {
+      "title": "DOS ReelMagic (MPEG)", "group": "english", "engine": "dosbox",
+      "memsize": 16, "reelMagic": true, "discFormat": "directory", "discDirectory": "CD",
+      "launchCommands": ["LH DRIVERS\\SB16", "MADERM RTZRM -P:D:\\ -O -X -L -M:DRIVERS\\MT32MPU", "DRIVERS\\SB16 U"]
+    },
+    "macintosh": {
+      "title": "Macintosh", "group": "english", "engine": "dosbox",
+      "requiresInstall": true, "mouseProfile": "made-640x480",
+      "installer": {
+        "command": "D:\\INSTALL.EXE /AUTO /MINIMAL /SOUND:SB16 /MUSIC:MT32 C:\\RTZMAC",
+        "workDir": "RTZMAC", "launch": "CALL RTZ.BAT"
+      }
+    },
+    "macintosh-ppc": {
+      "title": "Macintosh PowerPC", "group": "english", "engine": "dosbox",
+      "requiresInstall": true, "mouseProfile": "made-640x480",
+      "installer": {
+        "command": "D:\\INSTALL.EXE /AUTO /MINIMAL /SOUND:SB16 /MUSIC:MT32 C:\\RTZPPC",
+        "workDir": "RTZPPC", "launch": "CALL RTZ.BAT"
+      }
+    },
+    "macintosh-mpeg": {
+      "title": "Macintosh MPEG", "group": "english", "engine": "dosbox",
+      "requiresInstall": true, "mouseProfile": "made-640x480", "reelMagic": true,
+      "installer": {
+        "command": "D:\\INSTALL.EXE /AUTO /MINIMAL /SOUND:SB16 /MUSIC:MT32 C:\\RTZMPG",
+        "workDir": "RTZMPG", "launch": "CALL RTZ.BAT"
+      }
+    },
+    "fm-towns": {
+      "title": "FM Towns", "group": "japanese", "engine": "dosbox",
+      "sbType": "sbpro2", "discFormat": "cue",
+      "launchCommands": ["LH DRIVERS\\SBPRO", "MADECD RTZCD -P:D:\\ -O -X -L -M:DRIVERS\\MT32MPU", "DRIVERS\\SBPRO U"]
+    },
+    "pc-98": {
+      "title": "PC-98", "group": "japanese", "engine": "dosbox",
+      "sbType": "sbpro2", "discFormat": "cue",
+      "launchCommands": ["LH DRIVERS\\SBPRO", "MADECD RTZCD -P:D:\\ -O -X -L -M:DRIVERS\\MT32MPU", "DRIVERS\\SBPRO U"]
+    },
+    "ibm-japan": {
+      "title": "IBM Japan", "group": "japanese", "engine": "dosbox",
+      "sbType": "sbpro2", "discFormat": "cue",
+      "launchCommands": ["LH DRIVERS\\SBPRO", "MADECD RTZCD -P:D:\\ -O -X -L -M:DRIVERS\\MT32MPU", "DRIVERS\\SBPRO U"]
+    },
+    "pc-fx": {
+      "title": "NEC PC-FX", "group": "japanese", "platform": "PC-FX",
+      "engine": "emulatorjs", "runtimeReady": true, "core": "pcfx", "gameID": 91003,
+      "requireBios": true, "biosFile": "pcfx.rom"
+    },
+    "playstation": {
+      "title": "Sony PlayStation", "group": "japanese", "platform": "PlayStation",
+      "engine": "emulatorjs", "runtimeReady": true, "core": "mednafen_psx_hw", "gameID": 91001,
+      "requireBios": true, "biosFile": "scph5500.bin"
+    },
+    "saturn": {
+      "title": "Sega Saturn", "group": "japanese", "platform": "Saturn",
+      "engine": "emulatorjs", "runtimeReady": true, "core": "segaSaturn", "gameID": 91002,
+      "requireBios": true, "biosFile": "saturn_bios.bin"
+    }
+  }
+}

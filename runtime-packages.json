@@ -1,0 +1,13 @@
+{
+  "private": true,
+  "description": "Pinned redistributable browser runtimes; install under .vendor-build",
+  "dependencies": {
+    "js-dos": "8.5.4",
+    "hash-wasm": "4.12.0",
+    "emulators": "8.5.3",
+    "@emulatorjs/emulatorjs": "4.2.3",
+    "@emulatorjs/core-mednafen_pcfx": "4.2.3",
+    "@emulatorjs/core-mednafen_psx_hw": "4.2.3",
+    "@emulatorjs/core-yabause": "4.2.3"
+  }
+}

@@ -1,0 +1,144 @@
+diff --git a/native/jsdos/dosbox/jsdos-mixer.cpp b/native/jsdos/dosbox/jsdos-mixer.cpp
+index ad4d172..350db25 100644
+--- a/native/jsdos/dosbox/jsdos-mixer.cpp
++++ b/native/jsdos/dosbox/jsdos-mixer.cpp
+@@ -504,7 +504,10 @@ static void MIXER_Mix(void) {
+ 	mixer.needed+=(mixer.tick_counter >> TICK_SHIFT);
+ 	mixer.tick_counter &= TICK_MASK;
+ 
+-	while (mixer.done >= PUSH_SIZE) {
++	// This backend pushes blocks from the emulated millisecond tick. There is
++	// no host audio callback whose drift should change the emulated device
++	// clock. Keep the configured prebuffer as latency, not extra DMA demand.
++	while (mixer.done >= PUSH_SIZE + mixer.min_needed) {
+ 		memset(blockBuffer, 0, sizeof(blockBuffer));
+ 		MIXER_CallBack(blockBuffer, PUSH_SIZE);
+ 		if (!muted)
+@@ -533,105 +536,28 @@ static void MIXER_Mix_NoSound(void) {
+ }
+ 
+ static void MIXER_CallBack(float *output, int frames) {
+-        int need = frames;
+-	Bitu reduce;
+-	Bitu pos;
+-	//Local resampling counter to manipulate the data when sending it off to the callback
+-	Bitu index, index_add;
+-	/* Enough room in the buffer ? */
+-	if (mixer.done < need) {
+-//		LOG_MSG("Full underrun need %d, have %d, min %d", need, mixer.done, mixer.min_needed);
+-		if((need - mixer.done) > (need >>7) ) //Max 1 procent stretch.
+-			return;
+-		reduce = mixer.done;
+-		index_add = (reduce << TICK_SHIFT) / need;
+-		mixer.tick_add = calc_tickadd(mixer.freq+mixer.min_needed);
+-	} else if (mixer.done < mixer.max_needed) {
+-		Bitu left = mixer.done - need;
+-		if (left < mixer.min_needed) {
+-			if( !Mixer_irq_important() ) {
+-				Bitu needed = mixer.needed - need;
+-				Bitu diff = (mixer.min_needed>needed?mixer.min_needed:needed) - left;
+-				mixer.tick_add = calc_tickadd(mixer.freq+(diff*3));
+-				left = 0; //No stretching as we compensate with the tick_add value
+-			} else {
+-				left = (mixer.min_needed - left);
+-				left = 1 + (2*left) / mixer.min_needed; //left=1,2,3
+-			}
+-//			LOG_MSG("needed underrun need %d, have %d, min %d, left %d", need, mixer.done, mixer.min_needed, left);
+-			reduce = need - left;
+-			index_add = (reduce << TICK_SHIFT) / need;
+-		} else {
+-			reduce = need;
+-			index_add = (1 << TICK_SHIFT);
+-//			LOG_MSG("regular run need %d, have %d, min %d, left %d", need, mixer.done, mixer.min_needed, left);
+-
+-			/* Mixer tick value being updated:
+-			 * 3 cases:
+-			 * 1) A lot too high. >division by 5. but maxed by 2* min to prevent too fast drops.
+-			 * 2) A little too high > division by 8
+-			 * 3) A little to nothing above the min_needed buffer > go to default value
+-			 */
+-			Bitu diff = left - mixer.min_needed;
+-			if(diff > (mixer.min_needed<<1)) diff = mixer.min_needed<<1;
+-			if(diff > (mixer.min_needed>>1))
+-				mixer.tick_add = calc_tickadd(mixer.freq-(diff/5));
+-			else if (diff > (mixer.min_needed>>2))
+-				mixer.tick_add = calc_tickadd(mixer.freq-(diff>>3));
+-			else
+-				mixer.tick_add = calc_tickadd(mixer.freq);
+-		}
+-	} else {
+-		/* There is way too much data in the buffer */
+-//		LOG_MSG("overflow run need %d, have %d, min %d", need, mixer.done, mixer.min_needed);
+-		if (mixer.done > MIXER_BUFSIZE)
+-			index_add = MIXER_BUFSIZE - 2*mixer.min_needed;
+-		else
+-			index_add = mixer.done - 2*mixer.min_needed;
+-		index_add = (index_add << TICK_SHIFT) / need;
+-		reduce = mixer.done - 2* mixer.min_needed;
+-		mixer.tick_add = calc_tickadd(mixer.freq-(mixer.min_needed/5));
+-	}
++	// Called only with a complete block available. Drain it one-for-one.
++	// The former pull-callback compensation increased tick_add whenever a
++	// freshly drained block was below min_needed, consuming guest DMA too fast.
++	const Bitu reduce = static_cast<Bitu>(frames);
+ 	/* Reduce done count in all channels */
+ 	for (MixerChannel * chan=mixer.channels;chan;chan=chan->next) {
+ 		if (chan->done>reduce) chan->done-=reduce;
+ 		else chan->done=0;
+ 	}
+ 
+-	// Reset mixer.tick_add when irqs are important
+-	if( Mixer_irq_important() )
+-		mixer.tick_add = calc_tickadd(mixer.freq);
+-
+ 	mixer.done -= reduce;
+ 	mixer.needed -= reduce;
+-	pos = mixer.pos;
++	Bitu pos = mixer.pos;
+ 	mixer.pos = (mixer.pos + reduce) & MIXER_BUFMASK;
+-	index = 0;
+-	if(need != reduce) {
+-		while (need--) {
+-			Bitu i = (pos + (index >> TICK_SHIFT )) & MIXER_BUFMASK;
+-			index += index_add;
+-			float left = MIXER_CLIP(mixer.work[i][0]>>MIXER_VOLSHIFT);
+-                        float right = MIXER_CLIP(mixer.work[i][1]>>MIXER_VOLSHIFT);
+-			*output++= (left + right) / 2;
+-		}
+-		/* Clean the used buffer */
+-		while (reduce--) {
+-			pos &= MIXER_BUFMASK;
+-			mixer.work[pos][0]=0;
+-			mixer.work[pos][1]=0;
+-			pos++;
+-		}
+-	} else {
+-		while (reduce--) {
+-			pos &= MIXER_BUFMASK;
+-                        float left = MIXER_CLIP(mixer.work[pos][0]>>MIXER_VOLSHIFT);
+-                        float right = MIXER_CLIP(mixer.work[pos][1]>>MIXER_VOLSHIFT);
+-                        *output++= (left + right) / 2;
+-			mixer.work[pos][0]=0;
+-			mixer.work[pos][1]=0;
+-			pos++;
+-		}
++	for (int i = 0; i < frames; ++i) {
++		pos &= MIXER_BUFMASK;
++		const float left = MIXER_CLIP(mixer.work[pos][0] >> MIXER_VOLSHIFT);
++		const float right = MIXER_CLIP(mixer.work[pos][1] >> MIXER_VOLSHIFT);
++		*output++ = (left + right) / 2;
++		mixer.work[pos][0] = 0;
++		mixer.work[pos][1] = 0;
++		++pos;
+ 	}
+ }
+ 
+@@ -754,6 +680,7 @@ void MIXER_Init(Section* sec) {
+ 	if (mixer.min_needed>100) mixer.min_needed=100;
+ 	mixer.min_needed=(mixer.freq*mixer.min_needed)/1000;
+ 	mixer.max_needed=mixer.blocksize * 2 + 2*mixer.min_needed;
+-	mixer.needed=mixer.min_needed+1;
++	// Fill the prebuffer in real emulated time; do not pre-render it at boot.
++	mixer.needed=0;
+ 	PROGRAMS_MakeFile("MIXER.COM",MIXER_ProgramStart);
+ }

@@ -1,0 +1,27 @@
+# Private, owner-supplied game media and firmware must never enter Git.
+/private-assets/
+*.iso
+*.bin
+*.rom
+*.chd
+*.cue
+*.img
+*.ccd
+*.toc
+*.sav
+GAME.[0-9][0-9][0-9]
+
+# Reproducible/generated output and local tools.
+/dist/
+/.work/
+/.runtime/
+/.vendor-src/
+/.vendor-build/
+/node_modules/
+__pycache__/
+*.pyc
+*.log
+.env
+.env.*
+!.env.example
+/.wrangler/

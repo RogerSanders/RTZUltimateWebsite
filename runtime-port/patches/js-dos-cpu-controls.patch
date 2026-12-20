@@ -1,0 +1,33 @@
+--- a/src/store/dos.ts
++++ b/src/store/dos.ts
+@@ -219,8 +219,8 @@
+     connectIpxAddress: null,
+     fastForward: false,
+     frameSkip: 0,
+-    cpuAuto: true,
+-    cycles: "3000",
++    cpuAuto: false,
++    cycles: "25000",
+     speed: 100,
+     fastForwardOnBoot: 0,
+     withSockdrive: false,
+--- a/src/window/dos/dos-runtime.tsx
++++ b/src/window/dos/dos-runtime.tsx
+@@ -98,7 +98,7 @@
+     }, [ci, cpuAuto]);
+ 
+     useEffect(() => {
+-        if ((ci as any).canSetCycles && cycles > 0) {
++        if ((ci as any).canSetCycles && cycles > 0 && !cpuAuto) {
+             ci.sendBackendEvent({
+                 type: "wc-trigger-event",
+                 event: "cycles:" + cycles,
+@@ -106,7 +106,7 @@
+         } else {
+             (ci as any).canSetCycles = true;
+         }
+-    }, [ci, cycles]);
++    }, [ci, cycles, cpuAuto]);
+ 
+     useEffect(() => {
+         if ((ci as any).canSetSpeed) {

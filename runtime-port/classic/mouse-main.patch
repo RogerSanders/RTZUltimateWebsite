@@ -1,0 +1,44 @@
+diff --git a/native/jsdos/dosbox/jsdos-main.cpp b/native/jsdos/dosbox/jsdos-main.cpp
+index 57bc3f1..faa6fa6 100644
+--- a/native/jsdos/dosbox/jsdos-main.cpp
++++ b/native/jsdos/dosbox/jsdos-main.cpp
+@@ -18,6 +18,9 @@
+ #include <cstdarg>
+ 
+ #include "timer.h"
++#ifdef RTZ_BROWSER_MOUSE
++#include "made-mouse.h"
++#endif
+ 
+ #ifdef EMSCRIPTEN
+ #include <emscripten.h>
+@@ -129,11 +132,19 @@ static void GUI_ShutDown(Section * /*sec*/) {
+ 
+ static void GUI_StartUp(Section *sec) {
+     sec->AddDestroyFunction(&GUI_ShutDown);
++#ifdef RTZ_BROWSER_MOUSE
++    Section_prop *section = static_cast<Section_prop *>(sec);
++    RTZMouseConfigure(section->Get_string("rtz_mouse_profile"), section->Get_bool("rtz_mouse_trace"));
++#endif
+ }
+ 
+ void Config_Add_Gui() {
+     Section_prop *sdl_sec = control->AddSection_prop("sdl", &GUI_StartUp);
+     sdl_sec->AddInitFunction(&MAPPER_StartUp);
++#ifdef RTZ_BROWSER_MOUSE
++    sdl_sec->Add_string("rtz_mouse_profile", Property::Changeable::OnlyAtStart, "");
++    sdl_sec->Add_bool("rtz_mouse_trace", Property::Changeable::OnlyAtStart, false);
++#endif
+ 
+     Prop_bool *Pbool;
+     Prop_string *Pstring;
+@@ -348,6 +359,9 @@ void GFX_Events() {
+ }
+ 
+ void server_mouse_moved(float x, float y, bool relative, uint64_t movedMs) {
++#ifdef RTZ_BROWSER_MOUSE
++  RTZMouseMotion(x, y, relative);
++#endif
+   if (relative) {
+     jsdos::Mouse_CursorMoved(x,
+                     y,

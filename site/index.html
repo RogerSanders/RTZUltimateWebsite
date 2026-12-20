@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fafafa">
+  <title>Return to Zork - Play and Compare</title>
+  <link rel="icon" href="./favicon.ico" sizes="32x32">
+  <link rel="icon" type="image/png" href="./favicon.png" sizes="32x32">
+  <link rel="license" href="./licenses/index.html">
+  <script src="./theme.js"></script>
+  <link rel="stylesheet" href="./styles.css">
+  <script defer src="./config.js"></script>
+  <script defer src="./save-store.js"></script>
+  <script defer src="./save-transfer.js"></script>
+  <script defer src="./vendor/hash-wasm/sha256.umd.min.js"></script>
+  <script defer src="./game-cache.js"></script>
+  <script defer src="./disc-archive.js"></script>
+  <script defer src="./installer-boot.js"></script>
+  <script defer src="./made-mouse.js"></script>
+  <script defer src="./dos-render.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+<header class="site-header compact"><div class="wrap header-inner">
+  <div class="header-actions">
+    <div class="theme-control"><label for="site-theme">Theme</label><select id="site-theme" data-theme-choice><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></div>
+    <a href="https://github.com/RogerSanders/RTZUltimate" class="external" rel="noopener noreferrer" target="_blank">Project page <span aria-hidden="true">↗</span></a>
+  </div>
+</div></header>
+<main class="wrap">
+  <div class="page-heading">
+    <h1>Return to Zork - Play and Compare</h1>
+    <p>This page allows you to play and compare various editions of the 1993 Activision title "Return to Zork" in your web browser, including the new <a href="https://github.com/RogerSanders/RTZUltimate" rel="noopener noreferrer" target="_blank">Ultimate Edition</a>. This site is provided solely for historical preservation, research and evaluation, not to promote piracy. All rights remain with their respective owners.</p>
+  </div>
+  <div id="edition-groups" class="edition-groups" role="radiogroup" aria-label="Game edition"></div>
+  <div id="dos-engine-control" class="engine-control">
+    <label for="dos-engine">DOSBox engine</label>
+    <select id="dos-engine">
+      <option value="dosbox" selected>DOSBox (classic)</option>
+      <option value="dosboxX">DOSBox-X</option>
+    </select>
+  </div>
+  <div class="launch-row">
+    <button type="button" id="play-button" class="button primary" disabled>Play</button>
+    <span id="selected-note" class="subtle" aria-live="polite">Select a release.</span>
+  </div>
+  <details id="download-cache-control" class="download-cache-control">
+    <summary>Game download cache <span id="cache-summary" class="subtle"></span></summary>
+    <div class="cache-options">
+      <label><input id="cache-enabled" type="checkbox" checked> Keep game downloads on this device (up to 3 GiB)</label>
+      <button id="cache-clear" type="button">Clear downloaded game data</button>
+    </div>
+    <p id="cache-status" class="subtle" role="status">Only editions you play are downloaded. Clearing this cache does not remove saved games.</p>
+  </details>
+  <div id="player-panel" class="player" hidden>
+    <div class="player-head"><strong id="player-edition"></strong><span id="player-status"></span></div>
+    <div class="viewport" id="viewport">
+      <div id="dos-stage" class="dos-stage" hidden></div>
+      <div id="console-stage" class="dos-stage" hidden></div>
+      <div id="loading-screen" class="overlay" hidden>
+        <strong id="loading-title">Preparing</strong>
+        <p id="loading-detail"></p>
+        <progress id="download-progress" max="100" value="0"></progress>
+        <span id="meter-bytes" class="progress-text"></span>
+        <button id="cancel-button" type="button" class="button inverse">Cancel download</button>
+      </div>
+      <div id="error-screen" class="overlay" hidden><strong>Unable to start</strong><p id="error-message"></p><button id="retry-button" class="button inverse" type="button">Try again</button></div>
+    </div>
+    <div class="player-controls">
+      <span id="save-status" role="status" aria-live="polite">Saved games are kept locally in this browser.</span>
+      <span id="mouse-release-hint" hidden></span>
+      <span id="dos-filter-note" class="subtle" role="status" hidden></span>
+      <div class="control-buttons">
+        <button id="download-saves-button" type="button" disabled>Download saves</button>
+        <button id="upload-saves-button" type="button" disabled>Upload saves</button>
+        <input id="upload-saves-file" type="file" accept=".zip,application/zip" aria-label="Save ZIP to upload" hidden>
+        <button id="capture-button" type="button" aria-pressed="false" hidden>Mouse capture: off</button>
+        <button id="console-controls-button" type="button" hidden>On-screen controls</button>
+        <button id="save-state-button" type="button" hidden>Save state</button>
+        <button id="load-state-button" type="button" hidden>Load state</button>
+        <button id="fullscreen-button" type="button" disabled>Fullscreen</button>
+      </div>
+    </div>
+    <details id="runtime-diagnostics"><summary>Emulator log</summary><pre id="runtime-log"></pre></details>
+  </div>
+</main>
+</body>
+</html>

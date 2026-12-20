@@ -1,0 +1,6 @@
+js-dos 8.5.4 - Alexander Guryanov (caiiiycuk) and contributors.
+The pinned npm package declares GPL-2.0. Full licence: GPL-2.0.txt.
+Upstream: https://github.com/caiiiycuk/js-dos
+Local source modifications: runtime-port/patches/js-dos-cpu-controls.patch
+and js-dos-display.patch, with reproducible bundle patch helpers in tools/.
+See /licenses/ for source/build and third-party notices.
