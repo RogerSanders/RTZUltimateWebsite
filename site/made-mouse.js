@@ -81,6 +81,7 @@
           touch = {id: event.pointerId, canvas, point, startX: event.clientX,
             startY: event.clientY, fired: false, cancelled: !point.inside};
           if (touch.cancelled) return;
+          canvas.focus?.({preventScroll: true});
           ci.sendMouseMotion(point.x, point.y);
           const gesture = touch;
           touch.timer = root.setTimeout(() => {
