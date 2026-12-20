@@ -14,7 +14,7 @@
       "title": "Ultimate Edition", "group": "ultimate", "engine": "dosbox",
       "requiresInstall": true, "mouseProfile": "made-640x480",
       "installer": {
-        "command": "D:\\INSTALL.EXE /AUTO /MINIMAL /SOUND:SB16 /MUSIC:MT32 C:\\RTZULT",
+        "command": "D:\\INSTALL.EXE /AUTO /MINIMAL /PERFORMANCE:NORMAL /SOUND:SB16 /MUSIC:MT32 C:\\RTZULT",
         "workDir": "RTZULT", "launch": "CALL RTZ.BAT"
       }
     },
@@ -37,7 +37,7 @@
       "title": "Macintosh", "group": "english", "engine": "dosbox",
       "requiresInstall": true, "mouseProfile": "made-640x480",
       "installer": {
-        "command": "D:\\INSTALL.EXE /AUTO /MINIMAL /SOUND:SB16 /MUSIC:MT32 C:\\RTZMAC",
+        "command": "D:\\INSTALL.EXE /AUTO /MINIMAL /PERFORMANCE:NORMAL /SOUND:SB16 /MUSIC:MT32 C:\\RTZMAC",
         "workDir": "RTZMAC", "launch": "CALL RTZ.BAT"
       }
     },
@@ -45,7 +45,7 @@
       "title": "Macintosh PowerPC", "group": "english", "engine": "dosbox",
       "requiresInstall": true, "mouseProfile": "made-640x480",
       "installer": {
-        "command": "D:\\INSTALL.EXE /AUTO /MINIMAL /SOUND:SB16 /MUSIC:MT32 C:\\RTZPPC",
+        "command": "D:\\INSTALL.EXE /AUTO /MINIMAL /PERFORMANCE:NORMAL /SOUND:SB16 /MUSIC:MT32 C:\\RTZPPC",
         "workDir": "RTZPPC", "launch": "CALL RTZ.BAT"
       }
     },
@@ -53,7 +53,7 @@
       "title": "Macintosh MPEG", "group": "english", "engine": "dosbox",
       "requiresInstall": true, "mouseProfile": "made-640x480", "reelMagic": true,
       "installer": {
-        "command": "D:\\INSTALL.EXE /AUTO /MINIMAL /SOUND:SB16 /MUSIC:MT32 C:\\RTZMPG",
+        "command": "D:\\INSTALL.EXE /AUTO /MINIMAL /PERFORMANCE:NORMAL /SOUND:SB16 /MUSIC:MT32 C:\\RTZMPG",
         "workDir": "RTZMPG", "launch": "CALL RTZ.BAT"
       }
     },
