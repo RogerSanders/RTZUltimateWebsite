@@ -5,8 +5,8 @@
       "assets": {
         "disc": {
           "file": "disc.zip",
-          "bytes": 473884447,
-          "sha256": "aefba58bc462e03b37372c0460989fba1c7c10b5806b13c5c223a29a3cb77225"
+          "bytes": 473927875,
+          "sha256": "77918312dbb2a9a1e4403d412c37931d655f94b4fc703c87e8251e6986739f8a"
         }
       }
     },
@@ -51,8 +51,8 @@
       "assets": {
         "disc": {
           "file": "disc.zip",
-          "bytes": 356586829,
-          "sha256": "a63e368d28d48a19d2e5f5ad5993e0fd94478cb10072dde0ce1d4454ebc258da"
+          "bytes": 356586831,
+          "sha256": "b037956752e30a81df545da127d98a7b391bd043d88dcc5a6ca1509f26090129"
         }
       }
     },
@@ -60,8 +60,8 @@
       "assets": {
         "disc": {
           "file": "disc.zip",
-          "bytes": 356586987,
-          "sha256": "3281b848f1d077bc70caf988cf0087900b13e9124b71f151845bb5fd6a19c7e9"
+          "bytes": 356586988,
+          "sha256": "7936e9388fe1db7b3a95f88a3b93c9dda6cdc772f22929de53f2be795821a306"
         }
       }
     },
@@ -69,8 +69,8 @@
       "assets": {
         "disc": {
           "file": "disc.zip",
-          "bytes": 488593953,
-          "sha256": "2118ac988a8a2585242b639011c454e9b8a8ccde649d981c8b167ffbb46114aa"
+          "bytes": 488593968,
+          "sha256": "8d5cc2be2b86eb3d63f3d532a22630ae71d2f2a8ab3370ca8ef4bcb571501a0a"
         }
       }
     },
