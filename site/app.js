@@ -412,6 +412,7 @@
         noCursor: true, // Keep the guest's hand/hourglass, not a second host pointer.
         fastForwardOnBoot: 0,
         pathPrefix: runtime.pathPrefix,
+        pathSuffix: config.runtime.jsdos.pathSuffix,
         autoStart: true, autoSave: false, quickSave: false, fsChanges: { local: false },
         renderAspect: "4/3", imageRendering: "scanlines", theme: window.RTZ_THEME?.current || "light",
         onEvent: (event, ci) => {

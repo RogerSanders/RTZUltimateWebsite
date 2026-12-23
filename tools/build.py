@@ -48,6 +48,7 @@ def build(local=False, asset_base=None):
             'dosEngines': {name: {'backend': name, 'pathPrefix': './emulators-reelmagic/',
                                  'runtimeReady': True, 'reelMagicReady': True} for name in ('dosbox', 'dosboxX')},
             'jsdos': {'script': './vendor/js-dos/js-dos.js?v=' + runtime_lock['files']['vendor/js-dos/js-dos.js']['sha256'][:16],
+                      'pathSuffix': '?v=' + runtime_lock['files']['emulators-reelmagic/emulators.js']['sha256'][:16],
                       'stylesheet': './vendor/js-dos/js-dos.css',
                       'emulatorsPath': './emulators-reelmagic/'},
             'reelMagicAdapter': './reelmagic-adapter.js', 'reelMagicEmulatorsPath': './emulators-reelmagic/',

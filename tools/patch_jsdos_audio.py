@@ -1,4 +1,4 @@
-"""Reproducible audio-gesture fix for the pinned js-dos 8.5.4 frontend."""
+"""Reproducible audio activation and volume fixes for js-dos 8.5.4."""
 import difflib
 import json
 
@@ -25,6 +25,12 @@ def main():
     text = target.read_text(encoding='utf-8')
     text = cpu.replace_once(text, OLD_START, NEW_START)
     text = cpu.replace_once(text, OLD_END, NEW_END)
+    text = cpu.replace_once(text,
+        'if(0===o)return null==n||n("backend-managed"),()=>{};',
+        'if(0===o){null==n||n("backend-managed");const o=t((t=>e.setSoundVolume?.(t)));return()=>{o(),null==n||n("closed")}}')
+    text = cpu.replace_once(text,
+        '(e=>{let n=1;const o=()=>{const o=Ti(t).dos.volume;Math.abs(n-o)>=.05&&(e(o),n=o)};return t.subscribe(o)})',
+        '(e=>{let n=NaN;const o=()=>{const o=Ti(t).dos.volume;n!==o&&(e(o),n=o)};o();return t.subscribe(o)})')
     text = cpu.replace_once(text,
         '// RTZ UI patches: runtime-port/patches/js-dos-cpu-controls.patch and js-dos-display.patch',
         '// RTZ UI patches: runtime-port/patches/js-dos-cpu-controls.patch, js-dos-display.patch and js-dos-audio-unlock.patch')
@@ -59,17 +65,33 @@ def main():
     }'''
     after = cpu.replace_once(before, old, new)
     after = cpu.replace_once(after,
+        '        stateChanged?.("backend-managed");\n        return () => {};',
+        '''        stateChanged?.("backend-managed");
+        const unbind = bindVolumeFn?.((volume) => ci.setSoundVolume?.(volume));
+        return () => { unbind?.(); stateChanged?.("closed"); };''')
+    after = cpu.replace_once(after,
         '        document.removeEventListener("pointerdown", resumeWebAudio);\n'
         '        document.removeEventListener("keydown", resumeWebAudio);',
         '        for (const type of audioGestures) {\n'
         '            document.removeEventListener(type, resumeWebAudio, true);\n'
         '        }')
     relative = source_name.removeprefix('../')
-    diff = ''.join(difflib.unified_diff(before.splitlines(True), after.splitlines(True),
-                                      fromfile='a/' + relative, tofile='b/' + relative))
+    diffs = list(difflib.unified_diff(before.splitlines(True), after.splitlines(True),
+                                    fromfile='a/' + relative, tofile='b/' + relative))
+    name = '../src/window/dos/dos-runtime.tsx'
+    before = source_map['sourcesContent'][source_map['sources'].index(name)]
+    after = cpu.replace_once(before, '            let volume = 1;', '            let volume = Number.NaN;')
+    after = cpu.replace_once(after, 'if (Math.abs(volume - newVolume) >= 0.05)', 'if (volume !== newVolume)')
+    after = cpu.replace_once(after, '            const unsubscribe = store.subscribe(updateVolumeIfNeeded);',
+                             '            updateVolumeIfNeeded();\n            const unsubscribe = store.subscribe(updateVolumeIfNeeded);')
+    # The optional method is supplied by the companion emulators-volume source patch.
+    relative = name.removeprefix('../')
+    diffs.extend(difflib.unified_diff(before.splitlines(True), after.splitlines(True),
+                                    fromfile='a/' + relative, tofile='b/' + relative))
+    diff = ''.join(diffs)
     (cpu.BASE / 'runtime-port/patches/js-dos-audio-unlock.patch').write_text(diff, encoding='utf-8', newline='')
     target.write_text(text, encoding='utf-8', newline='')
-    print('Patched js-dos audio activation: capture-phase mouse/touch/key gestures, retries and session cleanup')
+    print('Patched js-dos audio activation, native-worklet master volume, initial settings and session cleanup')
 
 
 if __name__ == '__main__':

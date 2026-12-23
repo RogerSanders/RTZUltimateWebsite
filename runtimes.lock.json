@@ -253,16 +253,16 @@
       "sha256": "f993bf4a75912af05cf6d953815e6038adfdc57dd62c3cf9f69f7dd7f43ee2ac"
     },
     "vendor/js-dos/js-dos.js": {
-      "bytes": 330865,
-      "sha256": "91929c8a24dd873365f49987a90108fe747d8b9f116f2e13d78c4bd4b45f49ce"
+      "bytes": 330920,
+      "sha256": "d957afcfe3f529b9db539c010a17638ab6275c70b5dee65762d27958bdaa7b58"
     },
     "vendor/js-dos/NOTICE.txt": {
       "bytes": 386,
       "sha256": "adb11be0e1ca4822595fb8cfd5d69daa6dce817d75ec2f187414a954e377880f"
     },
     "emulators-reelmagic/emulators.js": {
-      "bytes": 91065,
-      "sha256": "52598b412977a892fa81c5613c653ed233e06732972c02897d8eac115b941075"
+      "bytes": 91449,
+      "sha256": "93ff58a8d40b51e71831d50c611111792dd75b211f0a1eba4d2fb678872b1829"
     },
     "emulators-reelmagic/LICENSE": {
       "bytes": 18092,

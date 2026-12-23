@@ -1,0 +1,97 @@
+--- a/src/dos/dosbox/ts/audio-worklet.ts
++++ b/src/dos/dosbox/ts/audio-worklet.ts
+@@ -1,7 +1,8 @@
+-export async function createAudioPort(): Promise<{ port: MessagePort, dispose: () => void } | undefined> {
++export async function createAudioPort(): Promise<{ port: MessagePort, dispose: () => void, setVolume: (volume: number) => void } | undefined> {
+     let url: string | undefined;
+     let context: AudioContext | undefined;
+     let node: AudioWorkletNode | undefined;
++    let gain: GainNode | undefined;
+     const resumeWebAudio = () => {
+         if (context?.state === "suspended") {
+             context.resume().catch(console.error);
+@@ -15,6 +16,8 @@
+         node?.port.close();
+         node?.disconnect();
+         node = undefined;
++        gain?.disconnect();
++        gain = undefined;
+         if (context !== undefined) {
+             if (context.state !== "closed") {
+                 context.close().catch(console.error);
+@@ -33,12 +36,22 @@
+             numberOfOutputs: 1,
+             outputChannelCount: [1],
+         });
+-        node.connect(context.destination);
++        gain = context.createGain();
++        node.connect(gain);
++        gain.connect(context.destination);
+ 
+         document.addEventListener("pointerdown", resumeWebAudio, { once: true, capture: true });
+         document.addEventListener("keydown", resumeWebAudio, { once: true, capture: true });
+ 
+-        return { port: node.port, dispose };
++        return { port: node.port, dispose, setVolume: (volume: number) => {
++            if (gain && context) {
++                const value = Number.isFinite(volume) ? Math.max(0, Math.min(1, volume)) : 1;
++                const now = context.currentTime;
++                gain.gain.cancelScheduledValues(now);
++                gain.gain.setValueAtTime(gain.gain.value, now);
++                gain.gain.linearRampToValueAtTime(value, now + 0.01);
++            }
++        } };
+     } catch (e) {
+         dispose();
+         console.error("error creating audio port", e);
+--- a/src/dos/dosbox/ts/direct.ts
++++ b/src/dos/dosbox/ts/direct.ts
+@@ -37,6 +37,7 @@
+             handler = newHandler;
+             messagesQueue.sendTo(handler);
+         },
++        setSoundVolume: (volume: number) => audio?.setVolume(volume),
+         exit: () => {
+             audio?.dispose();
+             if (typeof window !== "undefined") {
+--- a/src/dos/dosbox/ts/worker.ts
++++ b/src/dos/dosbox/ts/worker.ts
+@@ -47,6 +47,7 @@
+             handler = newHandler;
+             messagesQueue.sendTo(handler);
+         },
++        setSoundVolume: (volume: number) => audio?.setVolume(volume),
+         exit: () => {
+             audio?.dispose();
+             URL.revokeObjectURL(localUrl);
+--- a/src/protocol/protocol.ts
++++ b/src/protocol/protocol.ts
+@@ -86,6 +86,7 @@
+         props: { [key: string]: any },
+         transfer?: Transferable[]): void;
+     initMessageHandler(handler: MessageHandler): void;
++    setSoundVolume?: (volume: number) => void;
+     exit?: () => void;
+     net: Net | null;
+ }
+@@ -586,6 +587,10 @@
+         return this.frameHeight;
+     }
+ 
++    public setSoundVolume(volume: number) {
++        this.transport.setSoundVolume?.(volume);
++    }
++
+     public soundFrequency() {
+         return this.freq;
+     }
+--- a/src/emulators.ts
++++ b/src/emulators.ts
+@@ -102,6 +102,7 @@
+ 
+     // * sound frequency
+     soundFrequency: () => number;
++    setSoundVolume?: (volume: number) => void;
+ 
+     // * `screenshot()` - get screenshot of canvas as ImageData
+     screenshot: () => Promise<ImageData>;

@@ -33,6 +33,7 @@ apply_once() {
     fi
 }
 apply_once "$EMU" "$HERE/patches/emulators.patch"
+apply_once "$EMU" "$HERE/patches/emulators-volume.patch"
 apply_once "$EMU/native/dosbox-x" "$HERE/patches/dosbox-x.patch"
 pin_repo dosboxrm https://github.com/jrdennisoss/dosboxrm.git ecde5ad459e2773b50a780fa0a667b250f4c89db
 pin_repo emsdk https://github.com/emscripten-core/emsdk.git 8a318c8b9a41a21936328f0fdff3498d46b7b518

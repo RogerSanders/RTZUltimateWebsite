@@ -70,6 +70,15 @@ the session ends. The readable source change is
 are needed. The generated runtime URL includes its content hash so a new frontend
 is fetched after deployment rather than reusing an older cached script.
 
+The volume slider controls the mixed DOS output, including music and movies, in
+both engines and both worker/direct modes. It defaults to 1.0 (100%) and remembers
+the browser's `jsdos.8.volume` preference. The UI applies the saved level on startup
+and every subsequent adjustment; the native AudioWorklet output has a master gain
+with a short 10 ms ramp to avoid clicks. Source changes are recorded in
+`runtime-port/patches/emulators-volume.patch` and the js-dos audio patch. The helper
+`python tools/patch_emulators_volume.py` reproduces the JavaScript bundle edits
+against the pinned original; neither WASM core nor the audio samples change.
+
 The console player uses `site/console-wake-lock.js` to redirect only the pinned
 cores' JavaScript wake-lock function before loading their script. This optional
 keep-screen-awake request handles asynchronous denials, retries on later input

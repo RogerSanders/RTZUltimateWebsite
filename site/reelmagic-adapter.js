@@ -25,6 +25,7 @@
         noCursor: true,
         fastForwardOnBoot: 0,
         pathPrefix: pathPrefix,
+        pathSuffix: root.RTZ_CONFIG?.runtime?.jsdos?.pathSuffix,
         dosboxConf: dosboxConf,
         initFs: initFs,
         autoStart: true,
