@@ -70,6 +70,16 @@ the session ends. The readable source change is
 are needed. The generated runtime URL includes its content hash so a new frontend
 is fetched after deployment rather than reusing an older cached script.
 
+The console player uses `site/console-wake-lock.js` to redirect only the pinned
+cores' JavaScript wake-lock function before loading their script. This optional
+keep-screen-awake request handles asynchronous denials, retries on later input
+or visibility changes, and releases locks when disabled or the session ends.
+All twelve bundled console core variants use the same guarded function match;
+their archives and WASM remain unchanged. Other unhandled errors still reach
+the normal emulator-failure handler. The core-script loader hook is reproduced
+by `tools/vendor_runtimes.py`; generated `EJS_paths` URLs use the frontend hashes
+so browsers fetch the corrected loader code after deployment.
+
 Custom DOS core rebuilding additionally needs Linux/WSL, Git, CMake 3.21+,
 Ninja and the pinned Emscripten SDK. No game/firmware input is used:
 

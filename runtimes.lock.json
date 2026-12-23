@@ -105,8 +105,8 @@
       "sha256": "0ba5b1ce183b6ecb95c17e54e89fbae77697ebb94ec23caca5fd19f9b569defe"
     },
     "vendor/emulatorjs/data/emulator.min.js": {
-      "bytes": 591876,
-      "sha256": "5d36263efce345dd146832ef466d80aede02311aca668b0a1cf28820352ea375"
+      "bytes": 591992,
+      "sha256": "d2677c47eaf44b591a19a44d10e7ee45e01e35de954303962f3680c4ab27789b"
     },
     "vendor/emulatorjs/data/loader.js": {
       "bytes": 7594,
@@ -201,8 +201,8 @@
       "sha256": "bd6723ec29fee8de81118cfbddfcb53301b8f41f7c6fb22c2de44dedbf111c2c"
     },
     "vendor/emulatorjs/data/src/emulator.js": {
-      "bytes": 347933,
-      "sha256": "9097e9d33ae6df06a8a76ec3c9e05683420c4ae68aff243e3c4ece38ad777cfc"
+      "bytes": 348049,
+      "sha256": "e5cd629735aef314a4a63372f002dfd062a6017b9d2651b9f92dad57fb34447b"
     },
     "vendor/emulatorjs/data/src/GameManager.js": {
       "bytes": 19048,

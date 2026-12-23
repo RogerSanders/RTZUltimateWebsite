@@ -13,6 +13,7 @@
 <script src="./vendor/hash-wasm/sha256.umd.min.js"></script>
 <script src="./game-cache.js"></script>
 <script src="./console-cache.js"></script>
+<script src="./console-wake-lock.js"></script>
 <script>
 /* Isolated EmulatorJS globals, loaded only after a parent Play action. */
 (() => {
@@ -112,6 +113,7 @@
       window.EJS_gameName = message.gameName;
       window.EJS_gameID = message.gameID; // stable, unique between editions
       window.EJS_pathtodata = message.dataPath;
+      window.EJS_paths = parent.RTZ_CONFIG.runtime.emulatorJS.scriptPaths;
       window.EJS_startOnLoaded = true;
       window.EJS_DEBUG_XX = true;
       window.EJS_backgroundColor = '#111';

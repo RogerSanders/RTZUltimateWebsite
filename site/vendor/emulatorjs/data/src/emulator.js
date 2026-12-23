@@ -637,6 +637,9 @@ class EmulatorJS {
         });
     }
     initGameCore(js, wasm, thread) {
+        if (window.RTZ_ConsoleWakeLock) {
+            js = window.RTZ_ConsoleWakeLock.prepareCore(js);
+        }
         let script = this.createElement("script");
         script.src = URL.createObjectURL(new Blob([js], { type: "application/javascript" }));
         script.addEventListener("load", () => {

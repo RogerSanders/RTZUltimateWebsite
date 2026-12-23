@@ -51,7 +51,13 @@ def build(local=False, asset_base=None):
                       'stylesheet': './vendor/js-dos/js-dos.css',
                       'emulatorsPath': './emulators-reelmagic/'},
             'reelMagicAdapter': './reelmagic-adapter.js', 'reelMagicEmulatorsPath': './emulators-reelmagic/',
-            'emulatorJS': {'loader': './vendor/emulatorjs/data/loader.js', 'dataPath': './vendor/emulatorjs/data/'}
+            'emulatorJS': {
+                'loader': './vendor/emulatorjs/data/loader.js', 'dataPath': './vendor/emulatorjs/data/',
+                'scriptPaths': {name: './' + path + '?v=' + runtime_lock['files'][path]['sha256'][:16]
+                                for name, path in (
+                                    ('emulator.js', 'vendor/emulatorjs/data/src/emulator.js'),
+                                    ('emulator.min.js', 'vendor/emulatorjs/data/emulator.min.js'))}
+            }
         }, 'editions': profiles
     }
     target = ROOT / 'dist'
@@ -74,6 +80,7 @@ def build(local=False, asset_base=None):
         inputs = [p for folder in ('runtime-port', 'tools', 'docs') for p in (ROOT / folder).rglob('*')
                   if p.is_file() and '__pycache__' not in p.parts and p.suffix != '.pyc']
         inputs += [ROOT / name for name in ('runtime-packages.json', 'runtime-packages-lock.json', 'runtimes.lock.json')]
+        inputs += [ROOT / 'site/console-wake-lock.js']
         for path in sorted(inputs):
             archive.add(path, arcname=path.relative_to(ROOT).as_posix(), recursive=False)
     (target / 'licenses/index.html').write_text(

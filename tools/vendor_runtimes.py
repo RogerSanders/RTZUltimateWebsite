@@ -35,6 +35,13 @@ def main():
         raise ValueError('Pinned EmulatorJS source changed')
     text = text.replace(before, after).replace(
         '            this.setupSettingsMenu();\n            this.loadSettings();', '            this.loadSettings();')
+    before = '    initGameCore(js, wasm, thread) {\n'
+    after = (before + '        if (window.RTZ_ConsoleWakeLock) {\n'
+             '            js = window.RTZ_ConsoleWakeLock.prepareCore(js);\n'
+             '        }\n')
+    if text.count(before) != 1:
+        raise ValueError('Pinned EmulatorJS core-script loader changed')
+    text = text.replace(before, after)
     source.write_text(text, encoding='utf-8')
     scripts = ('emulator.js', 'nipplejs.js', 'shaders.js', 'storage.js', 'gamepad.js',
                'GameManager.js', 'socket.io.min.js', 'compression.js')
