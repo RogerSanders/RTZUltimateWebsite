@@ -22,6 +22,7 @@ def main():
     for name in ('js-dos.js', 'js-dos.css'):
         copy(modules / 'js-dos/dist' / name, jsdos / name)
     runpy.run_path(str(ROOT / 'tools/patch_jsdos_display.py'), run_name='__main__')
+    runpy.run_path(str(ROOT / 'tools/patch_jsdos_audio.py'), run_name='__main__')
     runpy.run_path(str(ROOT / 'tools/vendor_hash.py'), run_name='__main__')
     target = ROOT / 'site/vendor/emulatorjs'
     shutil.copytree(modules / '@emulatorjs/emulatorjs/data', target / 'data', dirs_exist_ok=True)

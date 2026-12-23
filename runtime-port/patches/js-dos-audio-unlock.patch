@@ -1,0 +1,42 @@
+--- a/src/window/dos/sound/audio-node.ts
++++ b/src/window/dos/sound/audio-node.ts
+@@ -122,14 +122,23 @@
+         });
+     }
+ 
+-    const resumeWebAudio = () => {
+-        if (audioContext !== null && audioContext.state === "suspended") {
+-            audioContext.resume();
++    // Observe gestures before custom canvas handlers stop propagation.
++    // Touch activation happens on release; keep listeners for failed attempts
++    // and for Safari interruptions later in the same emulator session.
++    const resumeWebAudio = (event: Event) => {
++        if (event.type === "pointerdown" && (event as PointerEvent).pointerType !== "mouse") {
++            return;
++        }
++        if (audioContext !== null &&
++            (audioContext.state === "suspended" || (audioContext.state as string) === "interrupted")) {
++            audioContext.resume().catch(() => {});
+         }
+     };
+ 
+-    document.addEventListener("pointerdown", resumeWebAudio, { once: true });
+-    document.addEventListener("keydown", resumeWebAudio, { once: true });
++    const audioGestures = ["pointerdown", "pointerup", "touchend", "keydown"];
++    for (const type of audioGestures) {
++        document.addEventListener(type, resumeWebAudio, { capture: true, passive: true });
++    }
+ 
+     return () => {
+         stateChanged?.("closed");
+@@ -148,7 +157,8 @@
+             unbindVolumeFn();
+         }
+ 
+-        document.removeEventListener("pointerdown", resumeWebAudio);
+-        document.removeEventListener("keydown", resumeWebAudio);
++        for (const type of audioGestures) {
++            document.removeEventListener(type, resumeWebAudio, true);
++        }
+     };
+ }

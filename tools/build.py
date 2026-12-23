@@ -13,7 +13,7 @@ from common import ROOT, CATALOG, asset_path, editions, object_key, read_json, r
 
 
 def build(local=False, asset_base=None):
-    runtime_files()
+    runtime_lock = runtime_files()
     settings = read_json(ROOT / 'config/deployment.json')
     catalog = validate_catalog(read_json(CATALOG))
     base = (asset_base or '/assets').rstrip('/') if local else (asset_base or os.environ.get('RTZ_ASSET_BASE_URL') or settings['assetBaseUrl']).rstrip('/')
@@ -47,7 +47,8 @@ def build(local=False, asset_base=None):
             'defaultDosEngine': settings['defaultDosEngine'],
             'dosEngines': {name: {'backend': name, 'pathPrefix': './emulators-reelmagic/',
                                  'runtimeReady': True, 'reelMagicReady': True} for name in ('dosbox', 'dosboxX')},
-            'jsdos': {'script': './vendor/js-dos/js-dos.js', 'stylesheet': './vendor/js-dos/js-dos.css',
+            'jsdos': {'script': './vendor/js-dos/js-dos.js?v=' + runtime_lock['files']['vendor/js-dos/js-dos.js']['sha256'][:16],
+                      'stylesheet': './vendor/js-dos/js-dos.css',
                       'emulatorsPath': './emulators-reelmagic/'},
             'reelMagicAdapter': './reelmagic-adapter.js', 'reelMagicEmulatorsPath': './emulators-reelmagic/',
             'emulatorJS': {'loader': './vendor/emulatorjs/data/loader.js', 'dataPath': './vendor/emulatorjs/data/'}

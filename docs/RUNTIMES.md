@@ -62,6 +62,14 @@ Frontend preparation requires Node/npm and Python:
 3. Run `python tools/vendor_runtimes.py`. It applies the current UI patches,
    keeps both custom DOS cores and vendors only the three selected console cores.
 
+The shared DOS frontend resumes Web Audio on capture-phase mouse, touch-release
+and keyboard gestures, before canvas input handlers consume them. Activation can
+retry after a blocked attempt or Safari interruption; listeners are removed when
+the session ends. The readable source change is
+`runtime-port/patches/js-dos-audio-unlock.patch`. No DOS core or audio data changes
+are needed. The generated runtime URL includes its content hash so a new frontend
+is fetched after deployment rather than reusing an older cached script.
+
 Custom DOS core rebuilding additionally needs Linux/WSL, Git, CMake 3.21+,
 Ninja and the pinned Emscripten SDK. No game/firmware input is used:
 
